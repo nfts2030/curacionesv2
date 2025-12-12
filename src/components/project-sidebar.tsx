@@ -80,8 +80,8 @@ export default function ProjectSidebar({ projects, activeProject, setActiveProje
         <SidebarGroup>
             <SidebarGroupLabel className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                    <Folder className="h-4 w-4" />
-                    <span>PROJECTS</span>
+                    <Folder className="h-6 w-6 text-amber-400" />
+                    <span className="text-base font-semibold">PROJECTS</span>
                 </div>
             </SidebarGroupLabel>
             <div className="p-2 space-y-2">
