@@ -4,7 +4,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Eye, EyeOff, Boxes } from 'lucide-react';
+import { Eye, EyeOff } from 'lucide-react';
+import Image from 'next/image';
 
 type LoginPageProps = {
   onLogin: () => void;
@@ -31,7 +32,7 @@ export default function LoginPage({ onLogin }: LoginPageProps) {
       <Card className="w-full max-w-md border-slate-800 bg-slate-900/50 backdrop-blur-lg">
         <CardHeader className="text-center">
           <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-primary/10">
-            <Boxes className="h-8 w-8 text-primary" />
+            <Image src="https://pinchechucho.com/pinchev2/hospital_5841799.png" width={32} height={32} alt="Visionary Canvas Logo" />
           </div>
           <CardTitle className="font-headline text-3xl text-slate-100">Visionary Canvas</CardTitle>
           <CardDescription className="text-slate-400">Sign in to your collaborative workspace</CardDescription>

@@ -2,8 +2,9 @@
 import { SidebarHeader, SidebarContent, SidebarFooter, SidebarMenu, SidebarMenuItem, SidebarMenuButton } from '@/components/ui/sidebar';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
-import { Boxes, Folder, LogOut } from 'lucide-react';
+import { Folder, LogOut } from 'lucide-react';
 import type { Project, User } from '@/lib/types';
+import Image from 'next/image';
 
 type ProjectSidebarProps = {
   projects: Project[];
@@ -21,7 +22,7 @@ export default function ProjectSidebar({ projects, activeProject, setActiveProje
       <SidebarHeader>
         <div className="flex items-center gap-3">
           <div className="p-2 bg-primary/10 rounded-lg">
-            <Boxes className="text-primary h-6 w-6" />
+            <Image src="https://pinchechucho.com/pinchev2/hospital_5841799.png" width={24} height={24} alt="Visionary Canvas Logo" />
           </div>
           <h1 className="font-headline text-xl font-semibold text-slate-100">Visionary Canvas</h1>
         </div>
