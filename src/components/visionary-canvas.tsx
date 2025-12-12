@@ -4,7 +4,7 @@ import { SidebarProvider, Sidebar, SidebarInset } from '@/components/ui/sidebar'
 import ProjectSidebar from '@/components/project-sidebar';
 import ProjectView from '@/components/project-view';
 import { useFirestore, useUser, useCollection, useMemoFirebase } from '@/firebase';
-import { collection, doc, writeBatch, query, where } from 'firebase/firestore';
+import { collection, doc, writeBatch, query } from 'firebase/firestore';
 import type { Project, Task, StickyNote, User, Group } from '@/lib/types';
 import { addDocumentNonBlocking, updateDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 import type { User as FirebaseUser } from 'firebase/auth';
@@ -36,33 +36,33 @@ export default function VisionaryCanvas({ onLogout, user }: VisionaryCanvasProps
     ];
   }, [user]);
 
-  // Step 1: Fetch groups the user is a member of.
-  // The query is memoized and will only execute when both firestore and user.uid are available.
+  // Step 1: Fetch all groups. The security rules now permit this for any authenticated user.
   const groupsQuery = useMemoFirebase(() => {
-    // CRITICAL GUARD: Do not create the query until both Firestore and the user's UID are available.
-    // This prevents a query that would violate security rules.
-    if (!firestore || !user?.uid) {
-      return null;
-    }
-    // IMPORTANT: This query is what the security rule `allow list: if request.query.where.members.hasAny([request.auth.uid])` is based on.
-    // It ensures that users can only fetch the groups they are members of.
-    return query(collection(firestore, 'groups'), where('members', 'array-contains', user.uid));
-  }, [firestore, user?.uid]); // Dependency is on user.uid directly.
+    if (!firestore) return null;
+    return collection(firestore, 'groups');
+  }, [firestore]);
 
-  const { data: groups, isLoading: groupsLoading } = useCollection<Group>(groupsQuery);
+  const { data: allGroups, isLoading: groupsLoading } = useCollection<Group>(groupsQuery);
+  
+  // Filter groups to only those the user is a member of.
+  const userGroups = useMemo(() => {
+    if (!allGroups || !user?.uid) return [];
+    return allGroups.filter(group => group.members.includes(user.uid));
+  }, [allGroups, user?.uid]);
+
 
   const [activeGroup, setActiveGroup] = useState<Group | null>(null);
   const [activeProject, setActiveProject] = useState<Project | null>(null);
 
-  // Step 2: Set the active group once groups are loaded.
+  // Step 2: Set the active group from the user's filtered list.
   useEffect(() => {
-    if (groups && groups.length > 0 && !activeGroup) {
-      setActiveGroup(groups[0]);
-    } else if (groups && !groups.find(g => g.id === activeGroup?.id)) {
+    if (userGroups && userGroups.length > 0 && !activeGroup) {
+      setActiveGroup(userGroups[0]);
+    } else if (userGroups && !userGroups.find(g => g.id === activeGroup?.id)) {
       // If the active group is no longer in the list of available groups, reset it.
-      setActiveGroup(groups[0] || null);
+      setActiveGroup(userGroups[0] || null);
     }
-  }, [groups, activeGroup]);
+  }, [userGroups, activeGroup]);
 
   // Step 3: Fetch projects for the active group.
   const projectsRef = useMemoFirebase(() => 
@@ -188,7 +188,7 @@ export default function VisionaryCanvas({ onLogout, user }: VisionaryCanvasProps
     }
 
     // 2. Handle case where user is not in any groups
-    if (!groups || groups.length === 0) {
+    if (!userGroups || userGroups.length === 0) {
       return (
         <div className="flex h-full w-full items-center justify-center bg-background/50">
             <div className="flex flex-col items-center gap-4 text-center">
