@@ -41,7 +41,7 @@ export default function VisionaryCanvas({ onLogout }: VisionaryCanvasProps) {
   
   return (
     <SidebarProvider>
-      <Sidebar>
+      <Sidebar className="bg-black">
         <ProjectSidebar 
           projects={projects} 
           activeProject={activeProject}
