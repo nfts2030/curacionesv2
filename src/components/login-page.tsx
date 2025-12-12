@@ -32,9 +32,9 @@ export default function LoginPage({ onLogin }: LoginPageProps) {
       <Card className="w-full max-w-md border-slate-800 bg-slate-900/50 backdrop-blur-lg">
         <CardHeader className="text-center">
           <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-primary/10">
-            <Image src="https://pinchechucho.com/pinchev2/hospital_5841799.png" width={32} height={32} alt="Visionary Canvas Logo" />
+            <Image src="https://pinchechucho.com/pinchev2/hospital_5841799.png" width={32} height={32} alt="CURACIONES V3 Logo" />
           </div>
-          <CardTitle className="font-headline text-3xl text-slate-100">Visionary Canvas</CardTitle>
+          <CardTitle className="font-headline text-3xl text-slate-100">CURACIONES V3</CardTitle>
           <CardDescription className="text-slate-400">Sign in to your collaborative workspace</CardDescription>
         </CardHeader>
         <CardContent>
