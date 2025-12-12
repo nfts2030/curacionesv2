@@ -4,13 +4,13 @@ import { SidebarProvider, Sidebar, SidebarInset } from '@/components/ui/sidebar'
 import ProjectSidebar from '@/components/project-sidebar';
 import ProjectView from '@/components/project-view';
 import { useFirestore, useUser, useCollection, useMemoFirebase } from '@/firebase';
-import { collection, doc, writeBatch, query, where } from 'firebase/firestore';
+import { collection, doc, writeBatch, query, where, updateDoc, addDoc } from 'firebase/firestore';
 import type { Project, Task, StickyNote, User, Group } from '@/lib/types';
 import { addDocumentNonBlocking, updateDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 import type { User as FirebaseUser } from 'firebase/auth';
 import { useToast } from '@/hooks/use-toast';
 import { Skeleton } from './ui/skeleton';
-import NewGroupModal from './new-group-modal';
+import GroupModal from './new-group-modal';
 
 type VisionaryCanvasProps = {
   onLogout: () => void;
@@ -25,7 +25,8 @@ export default function VisionaryCanvas({ onLogout, user }: VisionaryCanvasProps
   const { isUserLoading } = useUser();
   const isAdmin = user.uid === ADMIN_UID;
 
-  const [isNewGroupModalOpen, setIsNewGroupModalOpen] = useState(false);
+  const [isGroupModalOpen, setIsGroupModalOpen] = useState(false);
+  const [editingGroup, setEditingGroup] = useState<Group | null>(null);
 
   const users: User[] = useMemo(() => {
     if (!user) return [];
@@ -39,7 +40,6 @@ export default function VisionaryCanvas({ onLogout, user }: VisionaryCanvasProps
     ];
   }, [user]);
 
-  // For admins, fetch all groups. For regular users, fetch only groups they are members of.
   const groupsQuery = useMemoFirebase(() => {
     if (!firestore || !user?.uid) return null;
     if (isAdmin) {
@@ -150,20 +150,44 @@ export default function VisionaryCanvas({ onLogout, user }: VisionaryCanvasProps
     }
   };
 
-  const handleCreateGroup = (groupData: { name: string; members: string[] }) => {
+  const handleOpenNewGroup = () => {
+    setEditingGroup(null);
+    setIsGroupModalOpen(true);
+  };
+  
+  const handleOpenEditGroup = () => {
+    if (activeGroup) {
+      setEditingGroup(activeGroup);
+      setIsGroupModalOpen(true);
+    }
+  };
+
+  const handleSaveGroup = async (groupData: { name: string; members: string[] }) => {
     if (!firestore) return;
-    const groupsCollection = collection(firestore, 'groups');
-    const newGroup = {
-      ...groupData,
-      ownerId: user.uid,
-    };
-    addDocumentNonBlocking(groupsCollection, newGroup).then(() => {
+    
+    if (editingGroup) {
+      // Update existing group
+      const groupRef = doc(firestore, 'groups', editingGroup.id);
+      await updateDoc(groupRef, groupData);
+      toast({
+        title: "Group Updated",
+        description: `Group "${groupData.name}" has been updated.`,
+      });
+    } else {
+      // Create new group
+      const groupsCollection = collection(firestore, 'groups');
+      const newGroup = {
+        ...groupData,
+        ownerId: user.uid,
+      };
+      await addDoc(groupsCollection, newGroup);
       toast({
         title: "Group Created",
         description: `Group "${groupData.name}" has been created.`,
       });
-      setIsNewGroupModalOpen(false);
-    });
+    }
+    setIsGroupModalOpen(false);
+    setEditingGroup(null);
   };
 
   const renderContent = () => {
@@ -185,7 +209,11 @@ export default function VisionaryCanvas({ onLogout, user }: VisionaryCanvasProps
             <div className="flex flex-col items-center gap-4 text-center">
                 <h2 className="font-headline text-2xl font-bold">No Groups Found</h2>
                 <p className="text-muted-foreground">You are not a member of any groups yet.</p>
-                <p className="text-sm text-muted-foreground max-w-md">Contact an administrator to be added to a group to start collaborating on projects.</p>
+                 {isAdmin ? (
+                   <Button onClick={handleOpenNewGroup}>Create Your First Group</Button>
+                 ) : (
+                  <p className="text-sm text-muted-foreground max-w-md">Contact an administrator to be added to a group to start collaborating on projects.</p>
+                 )}
             </div>
         </div>
       );
@@ -229,7 +257,8 @@ export default function VisionaryCanvas({ onLogout, user }: VisionaryCanvasProps
           user={user}
           onNewProject={handleNewProject}
           isAdmin={isAdmin}
-          onNewGroup={() => setIsNewGroupModalOpen(true)}
+          onNewGroup={handleOpenNewGroup}
+          onEditGroup={handleOpenEditGroup}
           groups={userGroups || []}
           activeGroup={activeGroup}
           setActiveGroup={setActiveGroup}
@@ -238,12 +267,13 @@ export default function VisionaryCanvas({ onLogout, user }: VisionaryCanvasProps
       <SidebarInset>
         {renderContent()}
       </SidebarInset>
-      {isNewGroupModalOpen && (
-        <NewGroupModal
-          isOpen={isNewGroupModalOpen}
-          onClose={() => setIsNewGroupModalOpen(false)}
-          onSave={handleCreateGroup}
+      {isGroupModalOpen && (
+        <GroupModal
+          isOpen={isGroupModalOpen}
+          onClose={() => setIsGroupModalOpen(false)}
+          onSave={handleSaveGroup}
           adminId={user.uid}
+          group={editingGroup}
         />
       )}
     </SidebarProvider>

@@ -75,7 +75,7 @@ service cloud.firestore {
      * @description Controls access to the groups collection.
      * @path /groups/{groupId}
      * @allow (get) A user can read a group document they are a member of.
-     * @allow (list) An authenticated user can list all groups.
+     * @allow (list) An authenticated user can list groups they are a member of.
      * @allow (create, update, delete) Only the administrator can create, update, or delete groups.
      * @principle Centralizes group management to the admin role while allowing members access to their own groups.
      */

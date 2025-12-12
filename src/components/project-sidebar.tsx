@@ -2,7 +2,7 @@
 import { SidebarHeader, SidebarContent, SidebarFooter, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarSeparator, SidebarGroup, SidebarGroupLabel } from '@/components/ui/sidebar';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
-import { Folder, LogOut, PlusCircle, Users } from 'lucide-react';
+import { Folder, LogOut, PlusCircle, Users, Settings } from 'lucide-react';
 import type { Project, Group } from '@/lib/types';
 import Image from 'next/image';
 import type { User as FirebaseUser } from 'firebase/auth';
@@ -17,12 +17,13 @@ type ProjectSidebarProps = {
   onNewProject: () => void;
   isAdmin: boolean;
   onNewGroup: () => void;
+  onEditGroup: () => void;
   groups: Group[];
   activeGroup: Group | null;
   setActiveGroup: (group: Group) => void;
 };
 
-export default function ProjectSidebar({ projects, activeProject, setActiveProject, onLogout, user, onNewProject, isAdmin, onNewGroup, groups, activeGroup, setActiveGroup }: ProjectSidebarProps) {
+export default function ProjectSidebar({ projects, activeProject, setActiveProject, onLogout, user, onNewProject, isAdmin, onNewGroup, onEditGroup, groups, activeGroup, setActiveGroup }: ProjectSidebarProps) {
 
   const handleGroupChange = (groupId: string) => {
     const group = groups.find(g => g.id === groupId);
@@ -48,16 +49,23 @@ export default function ProjectSidebar({ projects, activeProject, setActiveProje
             <span>GROUPS</span>
           </SidebarGroupLabel>
           <div className="p-2 space-y-2">
-            <Select value={activeGroup?.id} onValueChange={handleGroupChange}>
-              <SelectTrigger className="w-full bg-gray-800 border-gray-700 text-white">
-                <SelectValue placeholder="Select a group" />
-              </SelectTrigger>
-              <SelectContent className="bg-gray-900 border-gray-700 text-white">
-                {groups.map((group) => (
-                  <SelectItem key={group.id} value={group.id}>{group.name}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <div className="flex items-center gap-2">
+              <Select value={activeGroup?.id} onValueChange={handleGroupChange}>
+                <SelectTrigger className="w-full bg-gray-800 border-gray-700 text-white">
+                  <SelectValue placeholder="Select a group" />
+                </SelectTrigger>
+                <SelectContent className="bg-gray-900 border-gray-700 text-white">
+                  {groups.map((group) => (
+                    <SelectItem key={group.id} value={group.id}>{group.name}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {isAdmin && activeGroup && (
+                <Button onClick={onEditGroup} variant="ghost" size="icon" className="text-sidebar-foreground/70 hover:text-sidebar-foreground flex-shrink-0">
+                  <Settings className="h-4 w-4" />
+                </Button>
+              )}
+            </div>
             {isAdmin && (
               <Button onClick={onNewGroup} variant="outline" className="w-full border-dashed border-sidebar-border text-sidebar-foreground/70 hover:text-sidebar-foreground hover:bg-sidebar-accent/10">
                 <PlusCircle className="mr-2 h-4 w-4" />
@@ -70,7 +78,7 @@ export default function ProjectSidebar({ projects, activeProject, setActiveProje
         <SidebarSeparator />
 
         <div className="px-2 pb-2">
-            <Button onClick={onNewProject} variant="outline" className="w-full border-dashed border-sidebar-border text-sidebar-foreground/70 hover:text-sidebar-foreground hover:bg-sidebar-accent/10">
+            <Button onClick={onNewProject} variant="outline" className="w-full border-dashed border-sidebar-border text-sidebar-foreground/70 hover:text-sidebar-foreground hover:bg-sidebar-accent/10" disabled={!activeGroup}>
               <PlusCircle className="mr-2 h-4 w-4" />
               New Project
             </Button>

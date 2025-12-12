@@ -1,23 +1,41 @@
 'use client';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
+import type { Group } from '@/lib/types';
 
-type NewGroupModalProps = {
+type GroupModalProps = {
   isOpen: boolean;
   onClose: () => void;
   onSave: (group: { name: string; members: string[] }) => void;
   adminId: string;
+  group?: Group | null;
 };
 
-export default function NewGroupModal({ isOpen, onClose, onSave, adminId }: NewGroupModalProps) {
+export default function GroupModal({ isOpen, onClose, onSave, adminId, group }: GroupModalProps) {
   const [name, setName] = useState('');
   const [members, setMembers] = useState('');
   const { toast } = useToast();
+
+  const isEditing = !!group;
+
+  useEffect(() => {
+    if (isOpen) {
+      if (isEditing && group) {
+        setName(group.name);
+        // Filter out the admin's own UID to not show it in the text area
+        setMembers(group.members.filter(uid => uid !== adminId).join(', '));
+      } else {
+        setName('');
+        setMembers('');
+      }
+    }
+  }, [isOpen, group, isEditing, adminId]);
+
 
   const handleSave = () => {
     if (!name.trim()) {
@@ -45,9 +63,12 @@ export default function NewGroupModal({ isOpen, onClose, onSave, adminId }: NewG
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="bg-card border-border text-foreground">
         <DialogHeader>
-          <DialogTitle className="font-headline text-2xl">Create New Group</DialogTitle>
+          <DialogTitle className="font-headline text-2xl">{isEditing ? 'Edit Group' : 'Create New Group'}</DialogTitle>
           <DialogDescription>
-            Fill out the details to create a new collaborative group. The group creator (you) will automatically be added.
+            {isEditing 
+              ? `Update the details for "${group?.name}". The group owner is always included.`
+              : 'Fill out the details to create a new collaborative group. The group creator (you) will automatically be added.'
+            }
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-4 py-4">
@@ -77,7 +98,9 @@ export default function NewGroupModal({ isOpen, onClose, onSave, adminId }: NewG
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>Cancel</Button>
-          <Button onClick={handleSave} className="bg-primary hover:bg-primary/90 text-primary-foreground">Create Group</Button>
+          <Button onClick={handleSave} className="bg-primary hover:bg-primary/90 text-primary-foreground">
+            {isEditing ? 'Save Changes' : 'Create Group'}
+          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
