@@ -11,7 +11,9 @@ export default function Home() {
   const auth = useAuth();
 
   const handleLogout = () => {
-    signOut(auth);
+    if (auth) {
+      signOut(auth);
+    }
   };
 
   if (isUserLoading) {

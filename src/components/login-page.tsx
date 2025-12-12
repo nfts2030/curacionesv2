@@ -54,24 +54,27 @@ export default function LoginPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!auth) {
+      toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: 'Authentication service is not available. Please try again later.'
+      });
+      return;
+    }
     setIsLoggingIn(true);
     try {
-      // Attempt to sign in first.
       await signInWithEmailAndPassword(auth, email, password);
       // onAuthStateChanged will handle the redirect on successful login.
     } catch (error) {
       const authError = error as AuthError;
-      // If the user doesn't exist, try to create a new account for them.
       if (authError.code === 'auth/user-not-found') {
         try {
           await createUserWithEmailAndPassword(auth, email, password);
-          // onAuthStateChanged will handle the redirect on successful sign-up.
         } catch (signupError) {
-          // Handle errors during sign-up (e.g., weak password).
           handleAuthError(signupError as AuthError);
         }
       } else {
-        // Handle other sign-in errors (e.g., wrong password).
         handleAuthError(authError);
       }
     } finally {

@@ -10,15 +10,12 @@ import { addDocumentNonBlocking, updateDocumentNonBlocking } from '@/firebase/no
 import type { User as FirebaseUser } from 'firebase/auth';
 import { useToast } from '@/hooks/use-toast';
 import { Skeleton } from './ui/skeleton';
-import { Folder } from 'lucide-react';
 
 type VisionaryCanvasProps = {
   onLogout: () => void;
   user: FirebaseUser;
 };
 
-// This is a placeholder UID for the admin user 'nfts2030@gmail.com'.
-// In a real application, you would get this dynamically or from a secure config.
 const ADMIN_UID = 'MsR6jT2aB4Z8xW9D1E1fG2H3J4k5';
 
 export default function VisionaryCanvas({ onLogout, user }: VisionaryCanvasProps) {
@@ -71,7 +68,6 @@ export default function VisionaryCanvas({ onLogout, user }: VisionaryCanvasProps
         setActiveProject(projects[0]);
       }
     } else if (projects && projects.length === 0) {
-      // If there are no projects in this group, clear the active project.
       setActiveProject(null);
     }
   }, [projects, activeProject]);
@@ -116,7 +112,7 @@ export default function VisionaryCanvas({ onLogout, user }: VisionaryCanvasProps
   }
   
   const updateAllStickyNotes = async (updatedNotes: StickyNote[]) => {
-    if (!firestore || !activeGroup || !activeProject) return;
+    if (!firestore || !activeGroup || !activeProject || !firestore) return;
     const batch = writeBatch(firestore);
     updatedNotes.forEach(note => {
       const noteRef = doc(firestore, 'groups', activeGroup.id, 'projects', activeProject.id, 'stickyNotes', note.id);
@@ -139,7 +135,6 @@ export default function VisionaryCanvas({ onLogout, user }: VisionaryCanvasProps
       if (projectsRef) {
         addDocumentNonBlocking(projectsRef, newProjectData).then((docRef) => {
           if(docRef) {
-            // After creation, set it as the active project
             setActiveProject({ ...newProjectData, id: docRef.id });
           }
           toast({
@@ -162,12 +157,10 @@ export default function VisionaryCanvas({ onLogout, user }: VisionaryCanvasProps
   );
 
   const renderContent = () => {
-    // 1. Loading groups
     if (groupsLoading) {
       return renderLoadingState('Loading groups...');
     }
 
-    // 2. No groups found for the user
     if (!groups || groups.length === 0) {
       return (
         <div className="flex h-full w-full items-center justify-center bg-background/50">
@@ -180,13 +173,10 @@ export default function VisionaryCanvas({ onLogout, user }: VisionaryCanvasProps
       );
     }
     
-    // 3. Groups are loaded, but projects are still loading
     if (projectsLoading) {
        return renderLoadingState('Loading projects...');
     }
 
-    // 4. Projects are loaded (or empty), render the main view.
-    // ProjectView is now safe to render as it can handle a null project.
     return (
       <ProjectView 
         project={activeProject} 
