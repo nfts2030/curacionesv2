@@ -10,6 +10,7 @@ import { addDocumentNonBlocking, updateDocumentNonBlocking } from '@/firebase/no
 import type { User as FirebaseUser } from 'firebase/auth';
 import { useToast } from '@/hooks/use-toast';
 import { Skeleton } from './ui/skeleton';
+import { Folder } from 'lucide-react';
 
 type VisionaryCanvasProps = {
   onLogout: () => void;
@@ -37,7 +38,7 @@ export default function VisionaryCanvas({ onLogout, user }: VisionaryCanvasProps
     ];
   }, [user]);
 
-  // Fetch groups the user is a member of
+  // Step 1: Fetch groups the user is a member of.
   const groupsQuery = useMemoFirebase(() => {
     if (!firestore || !user?.uid) return null;
     return query(collection(firestore, 'groups'), where('members', 'array-contains', user.uid));
@@ -47,7 +48,7 @@ export default function VisionaryCanvas({ onLogout, user }: VisionaryCanvasProps
   const [activeGroup, setActiveGroup] = useState<Group | null>(null);
   const [activeProject, setActiveProject] = useState<Project | null>(null);
 
-  // Set active group when groups load
+  // Step 2: Set the active group once groups are loaded.
   useEffect(() => {
     if (groups && groups.length > 0 && !activeGroup) {
       setActiveGroup(groups[0]);
@@ -56,28 +57,27 @@ export default function VisionaryCanvas({ onLogout, user }: VisionaryCanvasProps
     }
   }, [groups, activeGroup]);
 
-  // Memoize Firestore references based on active group and project
+  // Step 3: Fetch projects for the active group.
   const projectsRef = useMemoFirebase(() => 
     (firestore && activeGroup) ? collection(firestore, 'groups', activeGroup.id, 'projects') : null,
     [firestore, activeGroup]
   );
-  
   const { data: projects, isLoading: projectsLoading } = useCollection<Project>(projectsRef);
 
-  // Set active project when projects load or active group changes
+  // Step 4: Set the active project when projects for the active group load.
   useEffect(() => {
     if (projects && projects.length > 0) {
-      // If there's no active project or the active project isn't in the current list, set one.
       if (!activeProject || !projects.find(p => p.id === activeProject.id)) {
         setActiveProject(projects[0]);
       }
-    } else {
-      // If there are no projects in the active group, clear the active project
+    } else if (projects && projects.length === 0) {
+      // If there are no projects in this group, clear the active project.
       setActiveProject(null);
     }
   }, [projects, activeProject]);
 
 
+  // Step 5: Fetch tasks and notes for the active project.
   const tasksRef = useMemoFirebase(() => 
     (firestore && activeGroup && activeProject) ? collection(firestore, 'groups', activeGroup.id, 'projects', activeProject.id, 'tasks') : null,
     [firestore, activeGroup, activeProject]
@@ -87,9 +87,10 @@ export default function VisionaryCanvas({ onLogout, user }: VisionaryCanvasProps
     [firestore, activeGroup, activeProject]
   );
   
-  const { data: tasks, isLoading: tasksLoading } = useCollection<Task>(tasksRef);
-  const { data: stickyNotes, isLoading: stickyNotesLoading } = useCollection<StickyNote>(stickyNotesRef);
+  const { data: tasks } = useCollection<Task>(tasksRef);
+  const { data: stickyNotes } = useCollection<StickyNote>(stickyNotesRef);
 
+  // --- Data Mutation Functions ---
   const updateTask = (updatedTask: Partial<Task>) => {
     if (!firestore || !activeGroup || !activeProject || !updatedTask.id) return;
     const taskRef = doc(firestore, 'groups', activeGroup.id, 'projects', activeProject.id, 'tasks', updatedTask.id);
@@ -138,6 +139,7 @@ export default function VisionaryCanvas({ onLogout, user }: VisionaryCanvasProps
       if (projectsRef) {
         addDocumentNonBlocking(projectsRef, newProjectData).then((docRef) => {
           if(docRef) {
+            // After creation, set it as the active project
             setActiveProject({ ...newProjectData, id: docRef.id });
           }
           toast({
@@ -149,43 +151,42 @@ export default function VisionaryCanvas({ onLogout, user }: VisionaryCanvasProps
     }
   };
 
+  const renderLoadingState = (message: string) => (
+    <div className="flex h-full w-full items-center justify-center bg-background/50">
+      <div className="flex flex-col items-center gap-4">
+        <p className="text-muted-foreground">{message}</p>
+        <Skeleton className="h-4 w-[250px]" />
+        <Skeleton className="h-4 w-[200px]" />
+      </div>
+    </div>
+  );
+
   const renderContent = () => {
+    // 1. Loading groups
     if (groupsLoading) {
+      return renderLoadingState('Loading groups...');
+    }
+
+    // 2. No groups found for the user
+    if (!groups || groups.length === 0) {
       return (
-          <div className="flex h-full w-full items-center justify-center bg-background/50">
-              <div className="flex flex-col items-center gap-4">
-                  <p className="text-muted-foreground">Loading groups...</p>
-                  <Skeleton className="h-4 w-[250px]" />
-                  <Skeleton className="h-4 w-[200px]" />
-              </div>
-          </div>
-      );
-    }
-
-    if (!activeGroup) {
-       return (
-          <div className="flex h-full w-full items-center justify-center bg-background/50">
-              <div className="flex flex-col items-center gap-4 text-center">
-                  <h2 className="font-headline text-2xl font-bold">No Groups Found</h2>
-                  <p className="text-muted-foreground">You are not a member of any groups yet.</p>
-                  <p className="text-sm text-muted-foreground max-w-md">Contact an administrator to be added to a group to start collaborating on projects.</p>
-              </div>
-          </div>
-      );
-    }
-
-    if (projectsLoading) {
-       return (
-          <div className="flex h-full w-full items-center justify-center bg-background/50">
-               <div className="flex flex-col items-center gap-4">
-                  <p className="text-muted-foreground">Loading projects...</p>
-                  <Skeleton className="h-4 w-[250px]" />
-                  <Skeleton className="h-4 w-[200px]" />
-              </div>
-          </div>
+        <div className="flex h-full w-full items-center justify-center bg-background/50">
+            <div className="flex flex-col items-center gap-4 text-center">
+                <h2 className="font-headline text-2xl font-bold">No Groups Found</h2>
+                <p className="text-muted-foreground">You are not a member of any groups yet.</p>
+                <p className="text-sm text-muted-foreground max-w-md">Contact an administrator to be added to a group to start collaborating on projects.</p>
+            </div>
+        </div>
       );
     }
     
+    // 3. Groups are loaded, but projects are still loading
+    if (projectsLoading) {
+       return renderLoadingState('Loading projects...');
+    }
+
+    // 4. Projects are loaded (or empty), render the main view.
+    // ProjectView is now safe to render as it can handle a null project.
     return (
       <ProjectView 
         project={activeProject} 

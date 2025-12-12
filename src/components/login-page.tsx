@@ -7,9 +7,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Eye, EyeOff } from 'lucide-react';
 import Image from 'next/image';
 import { useAuth } from '@/firebase';
-import { initiateEmailSignIn, initiateEmailSignUp } from '@/firebase/non-blocking-login';
 import { useToast } from '@/hooks/use-toast';
-import { AuthError, signInWithEmailAndPassword } from 'firebase/auth';
+import { AuthError, createUserWithEmailAndPassword, signInWithEmailAndPassword } from 'firebase/auth';
 
 export default function LoginPage() {
   const [email, setEmail] = useState('demo@visionary.canvas');
@@ -57,18 +56,22 @@ export default function LoginPage() {
     e.preventDefault();
     setIsLoggingIn(true);
     try {
+      // Attempt to sign in first.
       await signInWithEmailAndPassword(auth, email, password);
-      // Let onAuthStateChanged handle the redirect
+      // onAuthStateChanged will handle the redirect on successful login.
     } catch (error) {
       const authError = error as AuthError;
+      // If the user doesn't exist, try to create a new account for them.
       if (authError.code === 'auth/user-not-found') {
-        // If user not found, try to sign them up
         try {
-          await initiateEmailSignUp(auth, email, password);
+          await createUserWithEmailAndPassword(auth, email, password);
+          // onAuthStateChanged will handle the redirect on successful sign-up.
         } catch (signupError) {
+          // Handle errors during sign-up (e.g., weak password).
           handleAuthError(signupError as AuthError);
         }
       } else {
+        // Handle other sign-in errors (e.g., wrong password).
         handleAuthError(authError);
       }
     } finally {
