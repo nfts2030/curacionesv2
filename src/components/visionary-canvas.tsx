@@ -58,7 +58,7 @@ export default function VisionaryCanvas({ onLogout, user }: VisionaryCanvasProps
 
   // Memoize Firestore references based on active group and project
   const projectsRef = useMemoFirebase(() => 
-    activeGroup ? collection(firestore, 'groups', activeGroup.id, 'projects') : null,
+    (firestore && activeGroup) ? collection(firestore, 'groups', activeGroup.id, 'projects') : null,
     [firestore, activeGroup]
   );
   
@@ -79,11 +79,11 @@ export default function VisionaryCanvas({ onLogout, user }: VisionaryCanvasProps
 
 
   const tasksRef = useMemoFirebase(() => 
-    activeProject ? collection(firestore, 'groups', activeGroup!.id, 'projects', activeProject.id, 'tasks') : null,
+    (firestore && activeGroup && activeProject) ? collection(firestore, 'groups', activeGroup.id, 'projects', activeProject.id, 'tasks') : null,
     [firestore, activeGroup, activeProject]
   );
   const stickyNotesRef = useMemoFirebase(() => 
-    activeProject ? collection(firestore, 'groups', activeGroup!.id, 'projects', activeProject.id, 'stickyNotes') : null,
+    (firestore && activeGroup && activeProject) ? collection(firestore, 'groups', activeGroup.id, 'projects', activeProject.id, 'stickyNotes') : null,
     [firestore, activeGroup, activeProject]
   );
   
@@ -91,31 +91,31 @@ export default function VisionaryCanvas({ onLogout, user }: VisionaryCanvasProps
   const { data: stickyNotes, isLoading: stickyNotesLoading } = useCollection<StickyNote>(stickyNotesRef);
 
   const updateTask = (updatedTask: Partial<Task>) => {
-    if (!activeGroup || !activeProject || !updatedTask.id) return;
+    if (!firestore || !activeGroup || !activeProject || !updatedTask.id) return;
     const taskRef = doc(firestore, 'groups', activeGroup.id, 'projects', activeProject.id, 'tasks', updatedTask.id);
     updateDocumentNonBlocking(taskRef, updatedTask);
   };
   
   const addTask = (newTask: Partial<Task>) => {
-    if (!activeGroup || !activeProject) return;
+    if (!firestore || !activeGroup || !activeProject) return;
     const newTasksRef = collection(firestore, 'groups', activeGroup.id, 'projects', activeProject.id, 'tasks');
     addDocumentNonBlocking(newTasksRef, { ...newTask });
   }
 
   const updateStickyNote = (updatedNote: Partial<StickyNote>) => {
-    if (!activeGroup || !activeProject || !updatedNote.id) return;
+    if (!firestore || !activeGroup || !activeProject || !updatedNote.id) return;
     const noteRef = doc(firestore, 'groups', activeGroup.id, 'projects', activeProject.id, 'stickyNotes', updatedNote.id);
     updateDocumentNonBlocking(noteRef, updatedNote);
   }
   
   const addStickyNote = (newNote: Partial<StickyNote>) => {
-    if (!activeGroup || !activeProject) return;
+    if (!firestore || !activeGroup || !activeProject) return;
     const newNotesRef = collection(firestore, 'groups', activeGroup.id, 'projects', activeProject.id, 'stickyNotes');
     addDocumentNonBlocking(newNotesRef, { ...newNote });
   }
   
   const updateAllStickyNotes = async (updatedNotes: StickyNote[]) => {
-    if (!activeGroup || !activeProject) return;
+    if (!firestore || !activeGroup || !activeProject) return;
     const batch = writeBatch(firestore);
     updatedNotes.forEach(note => {
       const noteRef = doc(firestore, 'groups', activeGroup.id, 'projects', activeProject.id, 'stickyNotes', note.id);
@@ -131,34 +131,76 @@ export default function VisionaryCanvas({ onLogout, user }: VisionaryCanvasProps
     }
     const projectName = prompt("Enter the name for your new project:");
     if (projectName && projectName.trim() !== "") {
-      const newProject = {
+      const newProjectData = {
         name: projectName.trim(),
         groupId: activeGroup.id,
       };
-      addDocumentNonBlocking(projectsRef!, newProject).then((docRef) => {
-        if(docRef) {
-          setActiveProject({ ...newProject, id: docRef.id });
-        }
-        toast({
-          title: "Project Created",
-          description: `"${projectName}" has been successfully created in group "${activeGroup.name}".`,
+      if (projectsRef) {
+        addDocumentNonBlocking(projectsRef, newProjectData).then((docRef) => {
+          if(docRef) {
+            setActiveProject({ ...newProjectData, id: docRef.id });
+          }
+          toast({
+            title: "Project Created",
+            description: `"${projectName}" has been successfully created in group "${activeGroup.name}".`,
+          });
         });
-      });
+      }
     }
   };
 
-  if (groupsLoading) {
+  const renderContent = () => {
+    if (groupsLoading) {
+      return (
+          <div className="flex h-full w-full items-center justify-center bg-background/50">
+              <div className="flex flex-col items-center gap-4">
+                  <p className="text-muted-foreground">Loading groups...</p>
+                  <Skeleton className="h-4 w-[250px]" />
+                  <Skeleton className="h-4 w-[200px]" />
+              </div>
+          </div>
+      );
+    }
+
+    if (!activeGroup) {
+       return (
+          <div className="flex h-full w-full items-center justify-center bg-background/50">
+              <div className="flex flex-col items-center gap-4 text-center">
+                  <h2 className="font-headline text-2xl font-bold">No Groups Found</h2>
+                  <p className="text-muted-foreground">You are not a member of any groups yet.</p>
+                  <p className="text-sm text-muted-foreground max-w-md">Contact an administrator to be added to a group to start collaborating on projects.</p>
+              </div>
+          </div>
+      );
+    }
+
+    if (projectsLoading) {
+       return (
+          <div className="flex h-full w-full items-center justify-center bg-background/50">
+               <div className="flex flex-col items-center gap-4">
+                  <p className="text-muted-foreground">Loading projects...</p>
+                  <Skeleton className="h-4 w-[250px]" />
+                  <Skeleton className="h-4 w-[200px]" />
+              </div>
+          </div>
+      );
+    }
+    
     return (
-        <div className="flex h-screen w-screen items-center justify-center bg-background">
-            <div className="flex flex-col items-center gap-4">
-                <p className="text-muted-foreground">Loading groups...</p>
-                <Skeleton className="h-4 w-[250px]" />
-                <Skeleton className="h-4 w-[200px]" />
-            </div>
-        </div>
+      <ProjectView 
+        project={activeProject} 
+        tasks={tasks || []}
+        stickyNotes={stickyNotes || []}
+        users={users}
+        updateTask={updateTask}
+        addTask={addTask}
+        updateStickyNote={updateStickyNote}
+        addStickyNote={addStickyNote}
+        updateAllStickyNotes={updateAllStickyNotes}
+      />
     );
   }
-  
+
   return (
     <SidebarProvider>
       <Sidebar className="bg-black">
@@ -172,17 +214,7 @@ export default function VisionaryCanvas({ onLogout, user }: VisionaryCanvasProps
         />
       </Sidebar>
       <SidebarInset>
-        <ProjectView 
-          project={activeProject!} 
-          tasks={tasks || []}
-          stickyNotes={stickyNotes || []}
-          users={users}
-          updateTask={updateTask}
-          addTask={addTask}
-          updateStickyNote={updateStickyNote}
-          addStickyNote={addStickyNote}
-          updateAllStickyNotes={updateAllStickyNotes}
-        />
+        {renderContent()}
       </SidebarInset>
     </SidebarProvider>
   );

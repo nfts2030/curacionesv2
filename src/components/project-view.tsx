@@ -3,9 +3,10 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import KanbanBoard from "@/components/kanban/kanban-board";
 import StickyNotesBoard from "@/components/stickies/sticky-notes-board";
 import type { Project, Task, StickyNote, User } from '@/lib/types';
+import { Folder } from "lucide-react";
 
 type ProjectViewProps = {
-  project: Project;
+  project: Project | null;
   tasks: Task[];
   stickyNotes: StickyNote[];
   users: User[];
@@ -21,9 +22,10 @@ export default function ProjectView({ project, tasks, stickyNotes, users, update
 
   if (!project) {
     return (
-      <div className="flex flex-col h-full bg-card/30 rounded-xl m-2 border border-border/50 overflow-hidden items-center justify-center">
+      <div className="flex flex-col h-full bg-card/30 rounded-xl m-2 border border-border/50 overflow-hidden items-center justify-center text-center">
+        <Folder className="h-16 w-16 text-muted-foreground/50 mb-4" />
         <h2 className="font-headline text-3xl font-bold text-foreground">Select a project</h2>
-        <p className="text-muted-foreground">Choose a project from the sidebar to get started.</p>
+        <p className="text-muted-foreground mt-2">Choose a project from the sidebar to see its tasks and notes.<br/>If you don't have any projects, create one to get started.</p>
       </div>
     );
   }
