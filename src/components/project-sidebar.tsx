@@ -24,7 +24,7 @@ export default function ProjectSidebar({ projects, activeProject, setActiveProje
           <div className="p-2 bg-primary/10 rounded-lg">
             <Image src="https://pinchechucho.com/pinchev2/hospital_5841799.png" width={24} height={24} alt="CURACIONES V3 Logo" />
           </div>
-          <h1 className="font-headline text-xl font-semibold text-foreground">CURACIONES V3</h1>
+          <h1 className="font-headline text-xl font-semibold text-sidebar-foreground">CURACIONES V3</h1>
         </div>
       </SidebarHeader>
       <SidebarContent className="p-2">
