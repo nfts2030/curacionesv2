@@ -22,7 +22,7 @@ export default function TaskCard({ task, users, onClick, onDragStart, isDragging
     <TooltipProvider>
       <Card 
         className={cn(
-          "bg-slate-800 border-slate-700 hover:border-primary/50 cursor-pointer transition-all duration-200",
+          "bg-secondary/50 border-border hover:border-primary/50 cursor-pointer transition-all duration-200",
           isDragging ? "opacity-50 ring-2 ring-primary" : "opacity-100"
         )}
         onClick={onClick}
@@ -30,11 +30,11 @@ export default function TaskCard({ task, users, onClick, onDragStart, isDragging
         onDragStart={onDragStart}
       >
         <CardHeader className="pb-2 pt-4 px-4">
-          <CardTitle className="text-base font-medium text-slate-200">{task.title}</CardTitle>
+          <CardTitle className="text-base font-medium text-foreground">{task.title}</CardTitle>
         </CardHeader>
         <CardContent className="px-4 pb-4 flex justify-between items-center">
           <div className="flex items-center gap-2">
-            {task.imageUrl && <Paperclip className="h-4 w-4 text-slate-400" />}
+            {task.imageUrl && <Paperclip className="h-4 w-4 text-muted-foreground" />}
           </div>
           {assignedUser && (
             <Tooltip>
@@ -44,7 +44,7 @@ export default function TaskCard({ task, users, onClick, onDragStart, isDragging
                   <AvatarFallback>{assignedUser.name.charAt(0)}</AvatarFallback>
                 </Avatar>
               </TooltipTrigger>
-              <TooltipContent className="bg-slate-950 border-slate-700 text-slate-200">
+              <TooltipContent className="bg-popover border-border text-foreground">
                 <p>Assigned to {assignedUser.name}</p>
               </TooltipContent>
             </Tooltip>

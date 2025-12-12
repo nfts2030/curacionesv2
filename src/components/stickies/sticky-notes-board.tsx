@@ -87,16 +87,16 @@ export default function StickyNotesBoard({ notes, projectId, updateStickyNote, a
   return (
     <div className="h-full flex flex-col">
       <div className="flex justify-end mb-4 gap-2">
-        <Button onClick={handleArrangeWithAI} variant="outline" className="border-amber-500/50 text-amber-400 hover:bg-amber-500/10 hover:text-amber-300" disabled={isAiLoading}>
+        <Button onClick={handleArrangeWithAI} variant="outline" className="border-accent/50 text-accent hover:bg-accent/10 hover:text-accent" disabled={isAiLoading}>
           <Sparkles className={`mr-2 h-4 w-4 ${isAiLoading ? 'animate-spin' : ''}`} />
           {isAiLoading ? 'Arranging...' : 'Arrange with AI'}
         </Button>
-        <Button onClick={handleAddNote} className="bg-primary hover:bg-primary/90">
+        <Button onClick={handleAddNote} className="bg-primary hover:bg-primary/90 text-primary-foreground">
           <Plus className="mr-2 h-4 w-4" />
           Add Note
         </Button>
       </div>
-      <div ref={boardRef} className="flex-1 bg-slate-800/50 rounded-lg border border-slate-700/50 relative overflow-hidden">
+      <div ref={boardRef} className="flex-1 bg-card/30 rounded-lg border border-border/50 relative overflow-hidden">
         {notes.map((note) => (
           <StickyNote
             key={note.id}

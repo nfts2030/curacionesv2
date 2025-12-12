@@ -20,7 +20,7 @@ export default function AnnotationCanvas({ baseImageUrl, annotationDataUrl, onIm
   const containerRef = useRef<HTMLDivElement>(null);
   const [isDrawing, setIsDrawing] = useState(false);
   const [tool, setTool] = useState<Tool>('pen');
-  const [color, setColor] = useState('#ef4444'); // red
+  const [color, setColor] = useState('#34d399'); // emerald-400
   const [brushSize, setBrushSize] = useState(5);
   const [image, setImage] = useState<HTMLImageElement | null>(null);
 
@@ -153,9 +153,9 @@ export default function AnnotationCanvas({ baseImageUrl, annotationDataUrl, onIm
   return (
     <div className="flex flex-col gap-2 h-full">
       <div className="grid grid-cols-2 gap-2">
-        <Input id="picture" type="file" onChange={handleFileChange} className="bg-slate-800 border-slate-700 col-span-2"/>
+        <Input id="picture" type="file" onChange={handleFileChange} className="bg-background border-input col-span-2"/>
       </div>
-      <div ref={containerRef} className="w-full flex-1 relative bg-slate-950/50 rounded-md overflow-hidden border border-slate-700">
+      <div ref={containerRef} className="w-full flex-1 relative bg-background/50 rounded-md overflow-hidden border border-border">
         <canvas
           ref={canvasRef}
           onMouseDown={startDrawing}
@@ -165,13 +165,13 @@ export default function AnnotationCanvas({ baseImageUrl, annotationDataUrl, onIm
           className="absolute top-0 left-0"
         />
         {!baseImageUrl && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center text-slate-500 pointer-events-none">
+            <div className="absolute inset-0 flex flex-col items-center justify-center text-muted-foreground pointer-events-none">
                 <Upload className="h-10 w-10 mb-2"/>
                 <p>Upload an image to start annotating</p>
             </div>
         )}
       </div>
-      <div className="flex flex-wrap items-center gap-4 bg-slate-800/50 p-2 rounded-md border border-slate-700/50">
+      <div className="flex flex-wrap items-center gap-4 bg-card/50 p-2 rounded-md border border-border/50">
         <div className="flex items-center gap-2">
             <Button variant="ghost" size="icon" onClick={() => setTool('pen')} className={cn(tool === 'pen' && 'bg-primary/20 text-primary')}>
                 <Pen className="h-5 w-5"/>
@@ -184,7 +184,7 @@ export default function AnnotationCanvas({ baseImageUrl, annotationDataUrl, onIm
         <div className="flex-1 min-w-[100px]">
             <Slider value={[brushSize]} onValueChange={(v) => setBrushSize(v[0])} min={1} max={50} step={1} />
         </div>
-        <Button variant="ghost" size="icon" onClick={clearAnnotations} className="text-slate-400 hover:text-white">
+        <Button variant="ghost" size="icon" onClick={clearAnnotations} className="text-muted-foreground hover:text-foreground">
             <Undo2 className="h-5 w-5" />
         </Button>
       </div>

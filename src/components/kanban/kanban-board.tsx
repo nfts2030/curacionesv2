@@ -17,7 +17,7 @@ type KanbanBoardProps = {
 const columnStyles: Record<TaskStatus, string> = {
   pending: 'border-amber-400/50 text-amber-400',
   'in-progress': 'border-blue-400/50 text-blue-400',
-  completed: 'border-green-400/50 text-green-400',
+  completed: 'border-primary/50 text-primary',
 };
 
 const columnTitles: Record<TaskStatus, string> = {
@@ -76,7 +76,7 @@ export default function KanbanBoard({ tasks, users, projectId, updateTask, addTa
   return (
     <div className="h-full">
       <div className="flex justify-end mb-4">
-        <Button onClick={openNewTaskModal} className="bg-primary hover:bg-primary/90">
+        <Button onClick={openNewTaskModal} className="bg-primary hover:bg-primary/90 text-primary-foreground">
           <PlusCircle className="mr-2 h-4 w-4" />
           New Task
         </Button>
@@ -85,7 +85,7 @@ export default function KanbanBoard({ tasks, users, projectId, updateTask, addTa
         {(Object.keys(columns) as TaskStatus[]).map((status) => (
           <div
             key={status}
-            className="flex flex-col bg-slate-800/50 rounded-lg border border-slate-700/50"
+            className="flex flex-col bg-card/50 rounded-lg border border-border"
             onDragOver={handleDragOver}
             onDrop={(e) => handleDrop(e, status)}
           >

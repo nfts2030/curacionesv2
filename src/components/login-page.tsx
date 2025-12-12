@@ -29,18 +29,18 @@ export default function LoginPage({ onLogin }: LoginPageProps) {
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-transparent px-4">
-      <Card className="w-full max-w-md border-slate-800 bg-slate-900/50 backdrop-blur-lg">
+      <Card className="w-full max-w-md border-border bg-card/50 backdrop-blur-lg">
         <CardHeader className="text-center">
           <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-primary/10">
             <Image src="https://pinchechucho.com/pinchev2/hospital_5841799.png" width={32} height={32} alt="CURACIONES V3 Logo" />
           </div>
-          <CardTitle className="font-headline text-3xl text-slate-100">CURACIONES V3</CardTitle>
-          <CardDescription className="text-slate-400">Sign in to your collaborative workspace</CardDescription>
+          <CardTitle className="font-headline text-3xl text-foreground">CURACIONES V3</CardTitle>
+          <CardDescription>Sign in to your collaborative workspace</CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-6">
             <div className="space-y-2">
-              <Label htmlFor="email" className="text-slate-300">Email</Label>
+              <Label htmlFor="email" className="text-muted-foreground">Email</Label>
               <Input
                 id="email"
                 type="email"
@@ -48,11 +48,11 @@ export default function LoginPage({ onLogin }: LoginPageProps) {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
-                className="bg-slate-800/50 border-slate-700 text-white"
+                className="bg-background/50 border-input text-foreground"
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="password" className="text-slate-300">Password</Label>
+              <Label htmlFor="password" className="text-muted-foreground">Password</Label>
               <div className="relative">
                 <Input
                   id="password"
@@ -60,12 +60,12 @@ export default function LoginPage({ onLogin }: LoginPageProps) {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
-                  className="bg-slate-800/50 border-slate-700 text-white pr-10"
+                  className="bg-background/50 border-input text-foreground pr-10"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400 hover:text-slate-200"
+                  className="absolute inset-y-0 right-0 flex items-center pr-3 text-muted-foreground hover:text-foreground"
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
                 >
                   {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}

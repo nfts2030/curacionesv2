@@ -69,7 +69,7 @@ export default function TaskModal({ isOpen, onClose, task, onSave, users, projec
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-4xl h-[90vh] flex flex-col bg-slate-900 border-slate-800 text-slate-200">
+      <DialogContent className="max-w-4xl h-[90vh] flex flex-col bg-card border-border text-foreground">
         <DialogHeader>
           <DialogTitle className="font-headline text-2xl">{task ? 'Edit Task' : 'New Task'}</DialogTitle>
           <DialogDescription>
@@ -80,20 +80,20 @@ export default function TaskModal({ isOpen, onClose, task, onSave, users, projec
           <div className="space-y-4">
             <div>
               <Label htmlFor="title">Title</Label>
-              <Input id="title" value={title} onChange={(e) => setTitle(e.target.value)} className="bg-slate-800 border-slate-700"/>
+              <Input id="title" value={title} onChange={(e) => setTitle(e.target.value)} className="bg-background border-input"/>
             </div>
             <div>
               <Label htmlFor="description">Description</Label>
-              <Textarea id="description" value={description} onChange={(e) => setDescription(e.target.value)} className="bg-slate-800 border-slate-700"/>
+              <Textarea id="description" value={description} onChange={(e) => setDescription(e.target.value)} className="bg-background border-input"/>
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <Label htmlFor="assignedTo">Assignee</Label>
                 <Select value={assignedTo} onValueChange={setAssignedTo}>
-                  <SelectTrigger id="assignedTo" className="bg-slate-800 border-slate-700">
+                  <SelectTrigger id="assignedTo" className="bg-background border-input">
                     <SelectValue placeholder="Select user" />
                   </SelectTrigger>
-                  <SelectContent className="bg-slate-900 border-slate-700 text-slate-200">
+                  <SelectContent className="bg-popover border-border text-popover-foreground">
                     {users.map(user => (
                       <SelectItem key={user.id} value={user.id}>{user.name}</SelectItem>
                     ))}
@@ -103,10 +103,10 @@ export default function TaskModal({ isOpen, onClose, task, onSave, users, projec
               <div>
                 <Label htmlFor="status">Status</Label>
                 <Select value={status} onValueChange={(value) => setStatus(value as TaskStatus)}>
-                  <SelectTrigger id="status" className="bg-slate-800 border-slate-700">
+                  <SelectTrigger id="status" className="bg-background border-input">
                     <SelectValue placeholder="Select status" />
                   </SelectTrigger>
-                  <SelectContent className="bg-slate-900 border-slate-700 text-slate-200">
+                  <SelectContent className="bg-popover border-border text-popover-foreground">
                     <SelectItem value="pending">Pending</SelectItem>
                     <SelectItem value="in-progress">In Progress</SelectItem>
                     <SelectItem value="completed">Completed</SelectItem>
@@ -125,8 +125,8 @@ export default function TaskModal({ isOpen, onClose, task, onSave, users, projec
           </div>
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={onClose} className="border-slate-700 hover:bg-slate-800">Cancel</Button>
-          <Button onClick={handleSave} className="bg-primary hover:bg-primary/90">Save Task</Button>
+          <Button variant="outline" onClick={onClose}>Cancel</Button>
+          <Button onClick={handleSave} className="bg-primary hover:bg-primary/90 text-primary-foreground">Save Task</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

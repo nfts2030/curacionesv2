@@ -20,23 +20,23 @@ export default function ProjectView({ project, tasks, stickyNotes, users, update
   const marqueeText = stickyNotes.map(note => note.content.split(' ').slice(0,5).join(' ')).join(' • ');
 
   return (
-    <div className="flex flex-col h-full bg-slate-900/50 rounded-xl m-2 border border-slate-800/50 overflow-hidden">
-      <header className="p-6 border-b border-slate-800/50">
+    <div className="flex flex-col h-full bg-card/30 rounded-xl m-2 border border-border/50 overflow-hidden">
+      <header className="p-6 border-b border-border/50">
         {stickyNotes.length > 0 && (
           <div className="relative flex overflow-hidden mb-4">
-            <div className="animate-marquee whitespace-nowrap text-slate-400">
+            <div className="animate-marquee whitespace-nowrap text-muted-foreground">
               <span className="mx-4">{marqueeText}</span>
               <span className="mx-4">{marqueeText}</span>
             </div>
           </div>
         )}
-        <h2 className="font-headline text-3xl font-bold text-slate-100">{project.name}</h2>
+        <h2 className="font-headline text-3xl font-bold text-foreground">{project.name}</h2>
       </header>
       <main className="flex-1 p-6 overflow-auto">
         <Tabs defaultValue="kanban" className="h-full flex flex-col">
-          <TabsList className="bg-slate-800/50 border border-slate-700/50 w-fit">
-            <TabsTrigger value="kanban" className="data-[state=active]:bg-slate-700">Kanban Board</TabsTrigger>
-            <TabsTrigger value="stickies" className="data-[state=active]:bg-slate-700">Sticky Notes</TabsTrigger>
+          <TabsList className="bg-secondary/50 border border-border/50 w-fit">
+            <TabsTrigger value="kanban" className="data-[state=active]:bg-card data-[state=active]:text-foreground">Kanban Board</TabsTrigger>
+            <TabsTrigger value="stickies" className="data-[state=active]:bg-card data-[state=active]:text-foreground">Sticky Notes</TabsTrigger>
           </TabsList>
           <TabsContent value="kanban" className="flex-1 mt-6">
             <KanbanBoard 
