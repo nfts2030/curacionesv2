@@ -1,0 +1,240 @@
+{
+  "entities": {
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user of the Visionary Canvas application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the user entity."
+        },
+        "email": {
+          "type": "string",
+          "description": "Email address of the user.",
+          "format": "email"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "The display name of the user."
+        },
+        "photoURL": {
+          "type": "string",
+          "description": "URL of the user's profile photo.",
+          "format": "uri"
+        }
+      },
+      "required": [
+        "id",
+        "email"
+      ]
+    },
+    "Project": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Project",
+      "type": "object",
+      "description": "Represents a visual project within the Visionary Canvas application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the project entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the project."
+        },
+        "description": {
+          "type": "string",
+          "description": "Description of the project."
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N Project) The user ID of the project owner."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "ownerId"
+      ]
+    },
+    "Task": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Task",
+      "type": "object",
+      "description": "Represents a task within a project's Kanban board.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the task entity."
+        },
+        "projectId": {
+          "type": "string",
+          "description": "Reference to Project. (Relationship: Project 1:N Task) The project ID to which this task belongs."
+        },
+        "title": {
+          "type": "string",
+          "description": "Title of the task."
+        },
+        "description": {
+          "type": "string",
+          "description": "Detailed description of the task."
+        },
+        "status": {
+          "type": "string",
+          "description": "The status of the task (e.g., 'Pending', 'InProgress', 'Completed')."
+        },
+        "assignedToId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N Task) The user ID to whom this task is assigned."
+        },
+        "imageUrl": {
+          "type": "string",
+          "description": "URL of the image associated with the task. This is the annotated image, and may change through user edits.",
+          "format": "uri"
+        }
+      },
+      "required": [
+        "id",
+        "projectId",
+        "title",
+        "status"
+      ]
+    },
+    "StickyNote": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "StickyNote",
+      "type": "object",
+      "description": "Represents a sticky note on the collaboration board.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the sticky note entity."
+        },
+        "projectId": {
+          "type": "string",
+          "description": "Reference to Project. (Relationship: Project 1:N StickyNote) The project ID to which this sticky note belongs."
+        },
+        "content": {
+          "type": "string",
+          "description": "Content of the sticky note."
+        },
+        "positionX": {
+          "type": "number",
+          "description": "X-coordinate of the sticky note's position on the board."
+        },
+        "positionY": {
+          "type": "number",
+          "description": "Y-coordinate of the sticky note's position on the board."
+        },
+        "color": {
+          "type": "string",
+          "description": "Background color of the sticky note."
+        }
+      },
+      "required": [
+        "id",
+        "projectId",
+        "content",
+        "positionX",
+        "positionY"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user profile data.  This path is used for private user data, accessible only to the authenticated user.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The Firebase Auth UID of the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/projects/{projectId}",
+        "definition": {
+          "entityName": "Project",
+          "schema": {
+            "$ref": "#/backend/entities/Project"
+          },
+          "description": "Stores project documents owned by the user. Includes the denormalized 'ownerId' field for authorization independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The Firebase Auth UID of the user (project owner)."
+            },
+            {
+              "name": "projectId",
+              "description": "Unique identifier for the project."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/projects/{projectId}/tasks/{taskId}",
+        "definition": {
+          "entityName": "Task",
+          "schema": {
+            "$ref": "#/backend/entities/Task"
+          },
+          "description": "Stores task documents associated with a project. Includes denormalized 'projectId', 'ownerId' and 'assignedToId' for authorization independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The Firebase Auth UID of the user (project owner)."
+            },
+            {
+              "name": "projectId",
+              "description": "Unique identifier for the project."
+            },
+            {
+              "name": "taskId",
+              "description": "Unique identifier for the task."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/projects/{projectId}/stickyNotes/{stickyNoteId}",
+        "definition": {
+          "entityName": "StickyNote",
+          "schema": {
+            "$ref": "#/backend/entities/StickyNote"
+          },
+          "description": "Stores sticky note documents associated with a project. Includes denormalized 'projectId' and 'ownerId' for authorization independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The Firebase Auth UID of the user (project owner)."
+            },
+            {
+              "name": "projectId",
+              "description": "Unique identifier for the project."
+            },
+            {
+              "name": "stickyNoteId",
+              "description": "Unique identifier for the sticky note."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore data structure is designed to support the core features of the Visionary Canvas application, focusing on visual project management and real-time collaboration. The design emphasizes authorization independence, structural segregation, and clear access modeling to ensure security and scalability. All data is namespaced under the `users/{userId}` path, leveraging Firebase Authentication for user identification. Projects, Tasks, and StickyNotes are then created as subcollections of each user.\n\nAuthorization Independence is achieved by storing the `ownerId` within each `Project` document.  Security rules can then validate if `request.auth.uid == resource.data.ownerId` without needing a `get()` call. This ensures that authorization checks are atomic and not dependent on external data.\n\nQAPs (Rules are not filters) is achieved via structural segregation.  All `Project` documents for a given user are stored under the `users/{userId}/projects` collection.  This allows for rules that restrict access to the entire collection based on ownership, without needing to filter documents based on their content.\n\nThe Tasks collection also includes the `projectId`, the `assignedToId` and the `ownerId` to enable similar QAP and Authorization Independence for list operations and writes. Similarly the StickyNote collection includes the `projectId` and the `ownerId`."
+  }
+}
