@@ -37,17 +37,17 @@ export default function VisionaryCanvas({ onLogout, user }: VisionaryCanvasProps
   }, [user]);
 
   // Step 1: Fetch groups the user is a member of.
-  // This query is now secured by Firestore rules to only return groups containing the user's UID.
+  // The query is memoized and will only execute when both firestore and user.uid are available.
   const groupsQuery = useMemoFirebase(() => {
-    // CRITICAL FIX: Ensure user and firestore are fully loaded before creating the query.
-    // This prevents a race condition where the query might run without a user.uid.
+    // CRITICAL GUARD: Do not create the query until both Firestore and the user's UID are available.
+    // This prevents a query that would violate security rules.
     if (!firestore || !user?.uid) {
       return null;
     }
     // IMPORTANT: This query is what the security rule `allow list: if request.query.where.members.hasAny([request.auth.uid])` is based on.
     // It ensures that users can only fetch the groups they are members of.
     return query(collection(firestore, 'groups'), where('members', 'array-contains', user.uid));
-  },[firestore, user?.uid]);
+  },[firestore, user]); // DEPEND ON THE ENTIRE USER OBJECT
   
   const { data: groups, isLoading: groupsLoading } = useCollection<Group>(groupsQuery);
 
