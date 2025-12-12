@@ -21,7 +21,7 @@ type TaskModalProps = {
 export default function TaskModal({ isOpen, onClose, task, onSave, users, projectId }: TaskModalProps) {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
-  const [assignedTo, setAssignedTo] = useState('');
+  const [assignedToId, setAssignedToId] = useState('');
   const [status, setStatus] = useState<TaskStatus>('pending');
   const [imageUrl, setImageUrl] = useState<string | undefined>(undefined);
   const [annotations, setAnnotations] = useState<string | undefined>(undefined);
@@ -30,14 +30,14 @@ export default function TaskModal({ isOpen, onClose, task, onSave, users, projec
     if (task) {
       setTitle(task.title);
       setDescription(task.description || '');
-      setAssignedTo(task.assignedTo || '');
+      setAssignedToId(task.assignedToId || '');
       setStatus(task.status);
       setImageUrl(task.imageUrl);
       setAnnotations(task.annotations);
     } else {
       setTitle('');
       setDescription('');
-      setAssignedTo(users[0]?.id || '');
+      setAssignedToId(users[0]?.id || '');
       setStatus('pending');
       setImageUrl(undefined);
       setAnnotations(undefined);
@@ -49,7 +49,7 @@ export default function TaskModal({ isOpen, onClose, task, onSave, users, projec
       projectId,
       title,
       description,
-      assignedTo,
+      assignedToId,
       status,
       imageUrl,
       annotations,
@@ -87,7 +87,7 @@ export default function TaskModal({ isOpen, onClose, task, onSave, users, projec
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <Label htmlFor="assignedTo">Assignee</Label>
-                <Select value={assignedTo} onValueChange={setAssignedTo}>
+                <Select value={assignedToId} onValueChange={setAssignedToId}>
                   <SelectTrigger id="assignedTo" className="bg-background border-input">
                     <SelectValue placeholder="Select user" />
                   </SelectTrigger>

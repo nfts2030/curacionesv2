@@ -16,7 +16,7 @@ type TaskCardProps = {
 };
 
 export default function TaskCard({ task, users, onClick, onDragStart, isDragging }: TaskCardProps) {
-  const assignedUser = useMemo(() => users.find(u => u.id === task.assignedTo), [users, task.assignedTo]);
+  const assignedUser = useMemo(() => users.find(u => u.id === task.assignedToId), [users, task.assignedToId]);
 
   return (
     <TooltipProvider>

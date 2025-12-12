@@ -1,5 +1,5 @@
 'use client';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { SidebarProvider, Sidebar, SidebarInset } from '@/components/ui/sidebar';
 import ProjectSidebar from '@/components/project-sidebar';
 import ProjectView from '@/components/project-view';
@@ -17,13 +17,25 @@ type VisionaryCanvasProps = {
 export default function VisionaryCanvas({ onLogout, user }: VisionaryCanvasProps) {
   const firestore = useFirestore();
 
+  // Create a mock user list based on the logged-in user to avoid security rule violations.
+  const users: User[] = useMemo(() => {
+    if (!user) return [];
+    return [
+      {
+        id: user.uid,
+        name: user.displayName || user.email || 'Demo User',
+        email: user.email || '',
+        avatarUrl: user.photoURL || undefined,
+      },
+    ];
+  }, [user]);
+
+
   // Memoize Firestore references
   const projectsRef = useMemoFirebase(() => collection(firestore, 'users', user.uid, 'projects'), [firestore, user.uid]);
-  const userProfilesRef = useMemoFirebase(() => collection(firestore, 'users'), [firestore]);
-
+  
   // Fetch data using hooks
   const { data: projects, isLoading: projectsLoading } = useCollection<Project>(projectsRef);
-  const { data: users, isLoading: usersLoading } = useCollection<User>(userProfilesRef);
 
   const [activeProject, setActiveProject] = useState<Project | null>(null);
 
@@ -98,7 +110,7 @@ export default function VisionaryCanvas({ onLogout, user }: VisionaryCanvasProps
           project={activeProject!} 
           tasks={tasks || []}
           stickyNotes={stickyNotes || []}
-          users={users || []}
+          users={users}
           updateTask={updateTask}
           addTask={addTask}
           updateStickyNote={updateStickyNote}

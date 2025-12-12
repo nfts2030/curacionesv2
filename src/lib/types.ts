@@ -1,7 +1,7 @@
 export type User = {
   id: string;
   name: string;
-  avatarUrl: string;
+  avatarUrl?: string;
   email: string;
 };
 
@@ -14,7 +14,8 @@ export type Task = {
   title: string;
   description?: string;
   status: TaskStatus;
-  assignedTo?: string; // UserId
+  assignedTo?: string; // Maintained for potential future use with a proper user management system
+  assignedToId?: string; // UserId
   imageUrl?: string;
   annotations?: string;
 };
