@@ -2,6 +2,7 @@ import type {NextConfig} from 'next';
 
 const nextConfig: NextConfig = {
   /* config options here */
+  basePath: '/apps/curaciones-v3',
   typescript: {
     ignoreBuildErrors: true,
   },
