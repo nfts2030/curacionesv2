@@ -84,7 +84,7 @@ export default function LoginPage() {
             <Image src="https://pinchechucho.com/pinchev2/hospital_5841799.png" width={32} height={32} alt="CURACIONES V3 Logo" />
           </div>
           <CardTitle className="font-headline text-3xl text-foreground">CURACIONES V3</CardTitle>
-          <CardDescription>Sign in to your collaborative workspace</CardDescription>
+          <CardDescription>App creada con ❤️ por Richie</CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-6">
