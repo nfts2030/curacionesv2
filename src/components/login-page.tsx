@@ -8,7 +8,7 @@ import { Eye, EyeOff } from 'lucide-react';
 import Image from 'next/image';
 import { useAuth } from '@/firebase';
 import { useToast } from '@/hooks/use-toast';
-import { AuthError, createUserWithEmailAndPassword, signInWithEmailAndPassword } from 'firebase/auth';
+import { AuthError, createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile, UserCredential } from 'firebase/auth';
 
 export default function LoginPage() {
   const [email, setEmail] = useState('demo@visionary.canvas');
@@ -52,6 +52,27 @@ export default function LoginPage() {
     });
   }
 
+  const checkAndUpdateProfile = async (userCredential: UserCredential) => {
+    const user = userCredential.user;
+    if (user && (!user.displayName || !user.photoURL)) {
+      try {
+        await updateProfile(user, {
+          displayName: user.displayName || "demo",
+          photoURL: user.photoURL || `https://i.pravatar.cc/150?u=${user.uid}`
+        });
+        // You might want to reload the user to get the updated info
+        await user.reload();
+      } catch (error) {
+        console.error("Error updating profile: ", error);
+        toast({
+          variant: 'destructive',
+          title: 'Profile Update Failed',
+          description: 'Could not set default user information.'
+        });
+      }
+    }
+  }
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!auth) {
@@ -64,13 +85,15 @@ export default function LoginPage() {
     }
     setIsLoggingIn(true);
     try {
-      await signInWithEmailAndPassword(auth, email, password);
+      const userCredential = await signInWithEmailAndPassword(auth, email, password);
+      await checkAndUpdateProfile(userCredential);
       // onAuthStateChanged will handle the redirect on successful login.
     } catch (error) {
       const authError = error as AuthError;
       if (authError.code === 'auth/user-not-found') {
         try {
-          await createUserWithEmailAndPassword(auth, email, password);
+          const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+          await checkAndUpdateProfile(userCredential);
         } catch (signupError) {
           handleAuthError(signupError as AuthError);
         }
