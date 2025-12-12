@@ -50,6 +50,9 @@ export default function ProjectSidebar({
     }
   };
   
+  const userDisplayName = user.displayName ?? user.email?.split('@')[0];
+  const userAvatarFallback = userDisplayName ? userDisplayName.charAt(0) : '?';
+
   return (
     <>
       <SidebarHeader>
@@ -85,7 +88,7 @@ export default function ProjectSidebar({
               )}
             </div>
             {isAdmin && (
-              <Button onClick={onNewGroup} variant="default" className="w-full bg-sidebar-accent/90 text-sidebar-accent-foreground hover:bg-sidebar-accent">
+              <Button onClick={onNewGroup} className="w-full btn-glass-primary">
                 <PlusCircle className="mr-2 h-4 w-4" />
                 NUEVO GRUPO
               </Button>
@@ -103,7 +106,7 @@ export default function ProjectSidebar({
                 </div>
             </SidebarGroupLabel>
             <div className="p-2 space-y-2">
-                 <Button onClick={onNewProject} variant="default" className="w-full bg-sidebar-accent/90 text-sidebar-accent-foreground hover:bg-sidebar-accent" disabled={!activeGroup}>
+                 <Button onClick={onNewProject} className="w-full btn-glass-primary" disabled={!activeGroup}>
                     <PlusCircle className="mr-2 h-4 w-4" />
                     NUEVO PROYECTO
                 </Button>
@@ -139,9 +142,9 @@ export default function ProjectSidebar({
            <div className="flex items-center gap-2 overflow-hidden">
             <Avatar>
               <AvatarImage src={user.photoURL ?? undefined} alt={user.displayName ?? ''} />
-              <AvatarFallback>{user.displayName ? user.displayName.charAt(0) : user.email?.charAt(0)}</AvatarFallback>
+              <AvatarFallback>{userAvatarFallback}</AvatarFallback>
             </Avatar>
-            <span className="font-semibold text-white truncate">{user.displayName ?? user.email}</span>
+            <span className="font-semibold text-white truncate">{userDisplayName}</span>
           </div>
           <Button variant="ghost" size="icon" onClick={onLogout} className="text-gray-400 hover:text-white hover:bg-gray-800 flex-shrink-0">
             <LogOut className="h-5 w-5" />
