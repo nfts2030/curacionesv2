@@ -11,6 +11,7 @@ import type { User as FirebaseUser } from 'firebase/auth';
 import { useToast } from '@/hooks/use-toast';
 import { Skeleton } from './ui/skeleton';
 import GroupModal from './new-group-modal';
+import { Button } from './ui/button';
 
 type VisionaryCanvasProps = {
   onLogout: () => void;
