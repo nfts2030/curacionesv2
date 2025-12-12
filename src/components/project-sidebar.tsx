@@ -46,7 +46,7 @@ export default function ProjectSidebar({ projects, activeProject, setActiveProje
         <SidebarGroup>
           <SidebarGroupLabel className="flex items-center gap-2 text-base font-semibold">
             <Users className="h-6 w-6 text-emerald-400" />
-            <span>GRUPOS</span>
+            <span className="text-base font-semibold">GRUPOS</span>
           </SidebarGroupLabel>
           <div className="p-2 space-y-2">
             <div className="flex items-center gap-2">
@@ -85,9 +85,9 @@ export default function ProjectSidebar({ projects, activeProject, setActiveProje
                 </div>
             </SidebarGroupLabel>
             <div className="p-2 space-y-2">
-                 <Button onClick={onNewProject} variant="outline" className="w-full border-dashed border-sidebar-border text-sidebar-foreground/70 hover:text-sidebar-foreground hover:bg-sidebar-accent/10" disabled={!activeGroup}>
+                 <Button onClick={onNewProject} variant="default" className="w-full bg-sidebar-accent/90 text-sidebar-accent-foreground hover:bg-sidebar-accent" disabled={!activeGroup}>
                     <PlusCircle className="mr-2 h-4 w-4" />
-                    New Project
+                    NUEVO PROYECTO
                 </Button>
                 <SidebarMenu>
                   {projects.map((project) => (
