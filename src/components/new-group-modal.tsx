@@ -97,8 +97,8 @@ export default function GroupModal({ isOpen, onClose, onSave, adminId, group }: 
           </div>
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={onClose}>Cancel</Button>
-          <Button onClick={handleSave} className="bg-primary hover:bg-primary/90 text-primary-foreground">
+          <Button variant="outline" onClick={onClose} className="btn-glass">Cancel</Button>
+          <Button onClick={handleSave} className="btn-glass-primary">
             {isEditing ? 'Save Changes' : 'Create Group'}
           </Button>
         </DialogFooter>

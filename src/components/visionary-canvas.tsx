@@ -4,9 +4,9 @@ import { SidebarProvider, Sidebar, SidebarInset } from '@/components/ui/sidebar'
 import ProjectSidebar from '@/components/project-sidebar';
 import ProjectView from '@/components/project-view';
 import { useFirestore, useUser, useCollection, useMemoFirebase } from '@/firebase';
-import { collection, doc, writeBatch, query, where, updateDoc, addDoc } from 'firebase/firestore';
+import { collection, doc, writeBatch, query, where, updateDoc, addDoc, deleteDoc } from 'firebase/firestore';
 import type { Project, Task, StickyNote, User, Group } from '@/lib/types';
-import { addDocumentNonBlocking, updateDocumentNonBlocking } from '@/firebase/non-blocking-updates';
+import { addDocumentNonBlocking, updateDocumentNonBlocking, deleteDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 import type { User as FirebaseUser } from 'firebase/auth';
 import { useToast } from '@/hooks/use-toast';
 import { Skeleton } from './ui/skeleton';
@@ -150,6 +150,32 @@ export default function VisionaryCanvas({ onLogout, user }: VisionaryCanvasProps
     }
   };
   
+  const handleEditProject = (project: Project) => {
+    if (!isAdmin) return;
+    const newName = prompt("Enter the new name for the project:", project.name);
+    if (newName && newName.trim() !== "" && newName.trim() !== project.name) {
+      if (firestore && activeGroup) {
+        const projectRef = doc(firestore, 'groups', activeGroup.id, 'projects', project.id);
+        updateDocumentNonBlocking(projectRef, { name: newName.trim() });
+        toast({ title: "Project Updated", description: `Project name changed to "${newName.trim()}".` });
+      }
+    }
+  };
+
+  const handleDeleteProject = (project: Project) => {
+    if (!isAdmin) return;
+    if (confirm(`Are you sure you want to delete the project "${project.name}"? This action cannot be undone.`)) {
+      if (firestore && activeGroup) {
+        const projectRef = doc(firestore, 'groups', activeGroup.id, 'projects', project.id);
+        deleteDocumentNonBlocking(projectRef);
+        toast({ title: "Project Deleted", description: `"${project.name}" has been deleted.` });
+        if (activeProject?.id === project.id) {
+          setActiveProject(null);
+        }
+      }
+    }
+  };
+
   const handleOpenNewGroup = () => {
     setEditingGroup(null);
     setIsGroupModalOpen(true);
@@ -266,6 +292,8 @@ export default function VisionaryCanvas({ onLogout, user }: VisionaryCanvasProps
           onLogout={onLogout}
           user={user}
           onNewProject={handleNewProject}
+          onEditProject={handleEditProject}
+          onDeleteProject={handleDeleteProject}
           isAdmin={isAdmin}
           onNewGroup={handleOpenNewGroup}
           onEditGroup={handleOpenEditGroup}

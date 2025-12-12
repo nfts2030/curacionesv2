@@ -109,4 +109,17 @@
     --sidebar-accent: 147 80% 60%;
     --sidebar-accent-foreground: 147 80% 10%;
   }
+
+  .btn-glass {
+    @apply bg-white/10 backdrop-blur-md border border-white/20 text-white shadow-lg transition-all duration-300;
+  }
+  .btn-glass:hover {
+    @apply bg-white/20 border-white/30;
+  }
+  .btn-glass-primary {
+     @apply bg-primary/10 backdrop-blur-md border border-primary/20 text-primary shadow-lg transition-all duration-300;
+  }
+  .btn-glass-primary:hover {
+    @apply bg-primary/20 border-primary/30;
+  }
 }

@@ -2,11 +2,12 @@
 import { SidebarHeader, SidebarContent, SidebarFooter, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarSeparator, SidebarGroup, SidebarGroupLabel } from '@/components/ui/sidebar';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
-import { Folder, LogOut, PlusCircle, Users, Settings } from 'lucide-react';
+import { Folder, LogOut, PlusCircle, Users, Settings, Pencil, Trash2 } from 'lucide-react';
 import type { Project, Group } from '@/lib/types';
 import Image from 'next/image';
 import type { User as FirebaseUser } from 'firebase/auth';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
+import { cn } from '@/lib/utils';
 
 type ProjectSidebarProps = {
   projects: Project[];
@@ -15,6 +16,8 @@ type ProjectSidebarProps = {
   onLogout: () => void;
   user: FirebaseUser;
   onNewProject: () => void;
+  onEditProject: (project: Project) => void;
+  onDeleteProject: (project: Project) => void;
   isAdmin: boolean;
   onNewGroup: () => void;
   onEditGroup: () => void;
@@ -23,7 +26,22 @@ type ProjectSidebarProps = {
   setActiveGroup: (group: Group) => void;
 };
 
-export default function ProjectSidebar({ projects, activeProject, setActiveProject, onLogout, user, onNewProject, isAdmin, onNewGroup, onEditGroup, groups, activeGroup, setActiveGroup }: ProjectSidebarProps) {
+export default function ProjectSidebar({ 
+  projects, 
+  activeProject, 
+  setActiveProject, 
+  onLogout, 
+  user, 
+  onNewProject,
+  onEditProject,
+  onDeleteProject,
+  isAdmin, 
+  onNewGroup, 
+  onEditGroup, 
+  groups, 
+  activeGroup, 
+  setActiveGroup 
+}: ProjectSidebarProps) {
 
   const handleGroupChange = (groupId: string) => {
     const group = groups.find(g => g.id === groupId);
@@ -91,15 +109,25 @@ export default function ProjectSidebar({ projects, activeProject, setActiveProje
                 </Button>
                 <SidebarMenu>
                   {projects.map((project) => (
-                    <SidebarMenuItem key={project.id}>
+                    <SidebarMenuItem key={project.id} className="group/item">
                       <SidebarMenuButton
                         onClick={() => setActiveProject(project)}
                         isActive={activeProject?.id === project.id}
                         className={`font-body ${activeProject?.id === project.id ? 'bg-gray-700 text-white' : 'text-gray-300 hover:bg-gray-800 hover:text-white'}`}
                       >
                         <Folder className="h-4 w-4" />
-                        <span>{project.name}</span>
+                        <span className="flex-1 truncate">{project.name}</span>
                       </SidebarMenuButton>
+                       {isAdmin && (
+                        <div className="absolute right-1 top-1/2 -translate-y-1/2 flex items-center opacity-0 group-hover/item:opacity-100 transition-opacity">
+                          <Button onClick={() => onEditProject(project)} variant="ghost" size="icon" className="h-7 w-7 text-gray-400 hover:text-white">
+                            <Pencil className="h-4 w-4" />
+                          </Button>
+                          <Button onClick={() => onDeleteProject(project)} variant="ghost" size="icon" className="h-7 w-7 text-gray-400 hover:text-red-500">
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </div>
+                      )}
                     </SidebarMenuItem>
                   ))}
                 </SidebarMenu>

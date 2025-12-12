@@ -90,13 +90,17 @@ service cloud.firestore {
     /**
      * @description Controls access to projects within a group.
      * @path /groups/{groupId}/projects/{projectId}
-     * @allow (read, write) Any member of the group can read and write projects within that group.
+     * @allow (read, write) Any member of the group or an admin can read and write projects.
      * @allow (create) Ensures the groupId in the new document matches the path.
-     * @principle Inherits permissions from the parent group, allowing for full collaboration among members.
+     * @principle Inherits permissions from the parent group, allowing for full collaboration among members and admin oversight.
      */
     match /groups/{groupId}/projects/{projectId} {
-      allow list, read, write: if isGroupMember(groupId);
-      allow create: if isGroupMember(groupId) && request.resource.data.groupId == groupId;
+      allow list, read: if isGroupMember(groupId) || isAdmin();
+      allow write: if isGroupMember(groupId) || isAdmin();
+      // The create rule below is now covered by the general 'write' rule above,
+      // but we can keep it for explicit clarity on creation if desired.
+      // For create, we still need to validate the incoming data.
+      allow create: if (isGroupMember(groupId) || isAdmin()) && request.resource.data.groupId == groupId;
     }
     
     /**

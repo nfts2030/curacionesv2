@@ -77,7 +77,7 @@ export default function KanbanBoard({ tasks, users, projectId, updateTask, addTa
   return (
     <div className="h-full">
       <div className="flex justify-end mb-4">
-        <Button onClick={openNewTaskModal} className="bg-primary hover:bg-primary/90 text-primary-foreground">
+        <Button onClick={openNewTaskModal} className="btn-glass-primary">
           <PlusCircle className="mr-2 h-4 w-4" />
           Nueva Tarea
         </Button>

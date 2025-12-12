@@ -128,8 +128,8 @@ export default function TaskModal({ isOpen, onClose, task, onSave, users, projec
           </div>
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={onClose}>Cancel</Button>
-          <Button onClick={handleSave} className="bg-primary hover:bg-primary/90 text-primary-foreground">Save Task</Button>
+          <Button variant="outline" onClick={onClose} className="btn-glass">Cancel</Button>
+          <Button onClick={handleSave} className="btn-glass-primary">Save Task</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
