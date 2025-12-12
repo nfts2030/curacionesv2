@@ -46,7 +46,7 @@ export default function ProjectView({ project, tasks, stickyNotes, users, update
       <main className="flex-1 p-6 overflow-auto">
         <Tabs defaultValue="kanban" className="h-full flex flex-col">
           <TabsList className="bg-secondary/50 border border-border/50 w-fit">
-            <TabsTrigger value="kanban" className="data-[state=active]:bg-card data-[state=active]:text-foreground">Kanban Board</TabsTrigger>
+            <TabsTrigger value="kanban" className="data-[state=active]:bg-card data-[state=active]:text-foreground">Tareas</TabsTrigger>
             <TabsTrigger value="stickies" className="data-[state=active]:bg-card data-[state=active]:text-foreground">PosIt</TabsTrigger>
           </TabsList>
           <TabsContent value="kanban" className="flex-1 mt-6">
