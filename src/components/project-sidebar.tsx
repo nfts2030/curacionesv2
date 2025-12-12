@@ -1,11 +1,12 @@
 'use client';
-import { SidebarHeader, SidebarContent, SidebarFooter, SidebarMenu, SidebarMenuItem, SidebarMenuButton } from '@/components/ui/sidebar';
+import { SidebarHeader, SidebarContent, SidebarFooter, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarSeparator, SidebarGroup, SidebarGroupLabel } from '@/components/ui/sidebar';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
-import { Folder, LogOut, PlusCircle } from 'lucide-react';
-import type { Project } from '@/lib/types';
+import { Folder, LogOut, PlusCircle, Users } from 'lucide-react';
+import type { Project, Group } from '@/lib/types';
 import Image from 'next/image';
 import type { User as FirebaseUser } from 'firebase/auth';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 
 type ProjectSidebarProps = {
   projects: Project[];
@@ -14,10 +15,22 @@ type ProjectSidebarProps = {
   onLogout: () => void;
   user: FirebaseUser;
   onNewProject: () => void;
+  isAdmin: boolean;
+  onNewGroup: () => void;
+  groups: Group[];
+  activeGroup: Group | null;
+  setActiveGroup: (group: Group) => void;
 };
 
-export default function ProjectSidebar({ projects, activeProject, setActiveProject, onLogout, user, onNewProject }: ProjectSidebarProps) {
+export default function ProjectSidebar({ projects, activeProject, setActiveProject, onLogout, user, onNewProject, isAdmin, onNewGroup, groups, activeGroup, setActiveGroup }: ProjectSidebarProps) {
 
+  const handleGroupChange = (groupId: string) => {
+    const group = groups.find(g => g.id === groupId);
+    if (group) {
+      setActiveGroup(group);
+    }
+  };
+  
   return (
     <>
       <SidebarHeader>
@@ -29,6 +42,33 @@ export default function ProjectSidebar({ projects, activeProject, setActiveProje
         </div>
       </SidebarHeader>
       <SidebarContent className="p-2">
+        <SidebarGroup>
+          <SidebarGroupLabel className="flex items-center gap-2">
+            <Users className="h-4 w-4" />
+            <span>GROUPS</span>
+          </SidebarGroupLabel>
+          <div className="p-2 space-y-2">
+            <Select value={activeGroup?.id} onValueChange={handleGroupChange}>
+              <SelectTrigger className="w-full bg-gray-800 border-gray-700 text-white">
+                <SelectValue placeholder="Select a group" />
+              </SelectTrigger>
+              <SelectContent className="bg-gray-900 border-gray-700 text-white">
+                {groups.map((group) => (
+                  <SelectItem key={group.id} value={group.id}>{group.name}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            {isAdmin && (
+              <Button onClick={onNewGroup} variant="outline" className="w-full border-dashed border-sidebar-border text-sidebar-foreground/70 hover:text-sidebar-foreground hover:bg-sidebar-accent/10">
+                <PlusCircle className="mr-2 h-4 w-4" />
+                New Group
+              </Button>
+            )}
+          </div>
+        </SidebarGroup>
+        
+        <SidebarSeparator />
+
         <div className="px-2 pb-2">
             <Button onClick={onNewProject} variant="outline" className="w-full border-dashed border-sidebar-border text-sidebar-foreground/70 hover:text-sidebar-foreground hover:bg-sidebar-accent/10">
               <PlusCircle className="mr-2 h-4 w-4" />
@@ -39,7 +79,7 @@ export default function ProjectSidebar({ projects, activeProject, setActiveProje
           <div className="px-2 pb-2 text-sm font-bold text-gray-400">PROJECTS</div>
           {projects.map((project) => (
             <SidebarMenuItem key={project.id}>
-              <SidebarMenuButton 
+              <SidebarMenuButton
                 onClick={() => setActiveProject(project)}
                 isActive={activeProject?.id === project.id}
                 className={`font-body ${activeProject?.id === project.id ? 'bg-gray-700 text-white' : 'text-gray-300 hover:bg-gray-800 hover:text-white'}`}

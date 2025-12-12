@@ -80,7 +80,7 @@ service cloud.firestore {
      * @principle Centralizes group management to the admin role while allowing members access to their own groups.
      */
     match /groups/{groupId} {
-      allow get: if isGroupMember(groupId);
+      allow get: if isGroupMember(groupId) || isAdmin();
       allow list: if isSignedIn();
       allow create, update, delete: if isAdmin();
     }
