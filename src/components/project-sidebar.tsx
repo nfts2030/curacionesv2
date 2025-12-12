@@ -108,14 +108,14 @@ export default function ProjectSidebar({ projects, activeProject, setActiveProje
       </SidebarContent>
       <SidebarFooter>
         <div className="p-4 border-t border-gray-800 flex items-center justify-between">
-           <div className="flex items-center gap-3">
+           <div className="flex items-center gap-2 overflow-hidden">
             <Avatar>
               <AvatarImage src={user.photoURL ?? undefined} alt={user.displayName ?? ''} />
               <AvatarFallback>{user.displayName ? user.displayName.charAt(0) : user.email?.charAt(0)}</AvatarFallback>
             </Avatar>
-            <span className="font-semibold text-white">{user.displayName ?? user.email}</span>
+            <span className="font-semibold text-white truncate">{user.displayName ?? user.email}</span>
           </div>
-          <Button variant="ghost" size="icon" onClick={onLogout} className="text-gray-400 hover:text-white hover:bg-gray-800">
+          <Button variant="ghost" size="icon" onClick={onLogout} className="text-gray-400 hover:text-white hover:bg-gray-800 flex-shrink-0">
             <LogOut className="h-5 w-5" />
           </Button>
         </div>
