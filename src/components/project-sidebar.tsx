@@ -2,7 +2,7 @@
 import { SidebarHeader, SidebarContent, SidebarFooter, SidebarMenu, SidebarMenuItem, SidebarMenuButton } from '@/components/ui/sidebar';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
-import { Folder, LogOut } from 'lucide-react';
+import { Folder, LogOut, PlusCircle } from 'lucide-react';
 import type { Project } from '@/lib/types';
 import Image from 'next/image';
 import type { User as FirebaseUser } from 'firebase/auth';
@@ -13,9 +13,10 @@ type ProjectSidebarProps = {
   setActiveProject: (project: Project) => void;
   onLogout: () => void;
   user: FirebaseUser;
+  onNewProject: () => void;
 };
 
-export default function ProjectSidebar({ projects, activeProject, setActiveProject, onLogout, user }: ProjectSidebarProps) {
+export default function ProjectSidebar({ projects, activeProject, setActiveProject, onLogout, user, onNewProject }: ProjectSidebarProps) {
 
   return (
     <>
@@ -28,6 +29,12 @@ export default function ProjectSidebar({ projects, activeProject, setActiveProje
         </div>
       </SidebarHeader>
       <SidebarContent className="p-2">
+        <div className="px-2 pb-2">
+            <Button onClick={onNewProject} variant="outline" className="w-full border-dashed border-sidebar-border text-sidebar-foreground/70 hover:text-sidebar-foreground hover:bg-sidebar-accent/10">
+              <PlusCircle className="mr-2 h-4 w-4" />
+              New Project
+            </Button>
+        </div>
         <SidebarMenu>
           <div className="px-2 pb-2 text-sm font-bold text-gray-400">PROJECTS</div>
           {projects.map((project) => (

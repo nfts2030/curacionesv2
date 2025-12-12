@@ -8,6 +8,7 @@ import { collection, doc, writeBatch } from 'firebase/firestore';
 import type { Project, Task, StickyNote, User } from '@/lib/types';
 import { addDocumentNonBlocking, updateDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 import type { User as FirebaseUser } from 'firebase/auth';
+import { useToast } from '@/hooks/use-toast';
 
 type VisionaryCanvasProps = {
   onLogout: () => void;
@@ -16,6 +17,7 @@ type VisionaryCanvasProps = {
 
 export default function VisionaryCanvas({ onLogout, user }: VisionaryCanvasProps) {
   const firestore = useFirestore();
+  const { toast } = useToast();
 
   // Create a mock user list based on the logged-in user to avoid security rule violations.
   const users: User[] = useMemo(() => {
@@ -93,6 +95,25 @@ export default function VisionaryCanvas({ onLogout, user }: VisionaryCanvasProps
     });
     await batch.commit();
   }
+
+  const handleNewProject = () => {
+    const projectName = prompt("Enter the name for your new project:");
+    if (projectName && projectName.trim() !== "") {
+      const newProject = {
+        name: projectName.trim(),
+        ownerId: user.uid,
+      };
+      addDocumentNonBlocking(projectsRef, newProject).then((docRef) => {
+        if(docRef) {
+          setActiveProject({ ...newProject, id: docRef.id });
+        }
+        toast({
+          title: "Project Created",
+          description: `"${projectName}" has been successfully created.`,
+        });
+      });
+    }
+  };
   
   return (
     <SidebarProvider>
@@ -103,6 +124,7 @@ export default function VisionaryCanvas({ onLogout, user }: VisionaryCanvasProps
           setActiveProject={setActiveProject}
           onLogout={onLogout}
           user={user}
+          onNewProject={handleNewProject}
         />
       </Sidebar>
       <SidebarInset>
