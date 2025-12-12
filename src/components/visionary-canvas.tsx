@@ -36,6 +36,7 @@ export default function VisionaryCanvas({ onLogout, user }: VisionaryCanvasProps
   }, [user]);
 
   // Step 1: Fetch groups the user is a member of.
+  // This query is secured by Firestore rules to only return groups containing the user's UID.
   const groupsQuery = useMemoFirebase(() => {
     if (!firestore || !user?.uid) return null;
     return query(collection(firestore, 'groups'), where('members', 'array-contains', user.uid));
@@ -173,8 +174,24 @@ export default function VisionaryCanvas({ onLogout, user }: VisionaryCanvasProps
       );
     }
     
-    if (projectsLoading) {
+    if (projectsLoading || !activeGroup) {
        return renderLoadingState('Loading projects...');
+    }
+
+    if (!activeProject) {
+       return (
+         <ProjectView 
+            project={null} 
+            tasks={[]}
+            stickyNotes={[]}
+            users={users}
+            updateTask={updateTask}
+            addTask={addTask}
+            updateStickyNote={updateStickyNote}
+            addStickyNote={addStickyNote}
+            updateAllStickyNotes={updateAllStickyNotes}
+          />
+       );
     }
 
     return (

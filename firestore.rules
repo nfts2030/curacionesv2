@@ -74,13 +74,16 @@ service cloud.firestore {
     /**
      * @description Controls access to the groups collection.
      * @path /groups/{groupId}
-     * @allow (get, list) A user can read/list groups they are a member of.
+     * @allow (get) A user can read a group they are a member of.
+     * @allow (list) A user can list groups *only if* they query for groups they are a member of.
      * @allow (create, update, delete) Only the administrator can create, update, or delete groups.
      * @principle Centralizes group management to the admin role while allowing members read access to their own groups.
      */
     match /groups/{groupId} {
       allow get: if isGroupMember(groupId);
-      allow list: if isGroupMember(groupId);
+      // This rule allows a user to perform a query like `where('members', 'array-contains', request.auth.uid)`.
+      // It secures the list operation by ensuring users can only fetch groups they belong to.
+      allow list: if isSignedIn() && request.query.where.members.hasAny([request.auth.uid]);
       // Admin-only write operations
       allow create, update, delete: if isAdmin();
     }
