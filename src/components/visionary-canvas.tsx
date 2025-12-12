@@ -36,9 +36,11 @@ export default function VisionaryCanvas({ onLogout, user }: VisionaryCanvasProps
   }, [user]);
 
   // Step 1: Fetch groups the user is a member of.
-  // This query is secured by Firestore rules to only return groups containing the user's UID.
+  // This query is now secured by Firestore rules to only return groups containing the user's UID.
   const groupsQuery = useMemoFirebase(() => {
     if (!firestore || !user?.uid) return null;
+    // IMPORTANT: This query is what the security rule `allow list: if request.query.where.members.hasAny([request.auth.uid])` is based on.
+    // It ensures that users can only fetch the groups they are members of.
     return query(collection(firestore, 'groups'), where('members', 'array-contains', user.uid));
   },[firestore, user?.uid]);
   const { data: groups, isLoading: groupsLoading } = useCollection<Group>(groupsQuery);
@@ -51,6 +53,7 @@ export default function VisionaryCanvas({ onLogout, user }: VisionaryCanvasProps
     if (groups && groups.length > 0 && !activeGroup) {
       setActiveGroup(groups[0]);
     } else if (groups && !groups.find(g => g.id === activeGroup?.id)) {
+      // If the active group is no longer in the list of available groups, reset it.
       setActiveGroup(groups[0] || null);
     }
   }, [groups, activeGroup]);
@@ -65,10 +68,12 @@ export default function VisionaryCanvas({ onLogout, user }: VisionaryCanvasProps
   // Step 4: Set the active project when projects for the active group load.
   useEffect(() => {
     if (projects && projects.length > 0) {
+      // If there's no active project, or the active project isn't in the new list of projects, set it to the first one.
       if (!activeProject || !projects.find(p => p.id === activeProject.id)) {
         setActiveProject(projects[0]);
       }
     } else if (projects && projects.length === 0) {
+      // If the group has no projects, set active project to null.
       setActiveProject(null);
     }
   }, [projects, activeProject]);
@@ -113,7 +118,7 @@ export default function VisionaryCanvas({ onLogout, user }: VisionaryCanvasProps
   }
   
   const updateAllStickyNotes = async (updatedNotes: StickyNote[]) => {
-    if (!firestore || !activeGroup || !activeProject || !firestore) return;
+    if (!firestore || !activeGroup || !activeProject) return;
     const batch = writeBatch(firestore);
     updatedNotes.forEach(note => {
       const noteRef = doc(firestore, 'groups', activeGroup.id, 'projects', activeProject.id, 'stickyNotes', note.id);
@@ -147,6 +152,8 @@ export default function VisionaryCanvas({ onLogout, user }: VisionaryCanvasProps
     }
   };
 
+  // --- Rendering Logic ---
+
   const renderLoadingState = (message: string) => (
     <div className="flex h-full w-full items-center justify-center bg-background/50">
       <div className="flex flex-col items-center gap-4">
@@ -158,10 +165,12 @@ export default function VisionaryCanvas({ onLogout, user }: VisionaryCanvasProps
   );
 
   const renderContent = () => {
+    // 1. Wait for groups to finish loading
     if (groupsLoading) {
       return renderLoadingState('Loading groups...');
     }
 
+    // 2. Handle case where user is not in any groups
     if (!groups || groups.length === 0) {
       return (
         <div className="flex h-full w-full items-center justify-center bg-background/50">
@@ -174,26 +183,12 @@ export default function VisionaryCanvas({ onLogout, user }: VisionaryCanvasProps
       );
     }
     
+    // 3. Wait for projects to load for the active group
     if (projectsLoading || !activeGroup) {
        return renderLoadingState('Loading projects...');
     }
 
-    if (!activeProject) {
-       return (
-         <ProjectView 
-            project={null} 
-            tasks={[]}
-            stickyNotes={[]}
-            users={users}
-            updateTask={updateTask}
-            addTask={addTask}
-            updateStickyNote={updateStickyNote}
-            addStickyNote={addStickyNote}
-            updateAllStickyNotes={updateAllStickyNotes}
-          />
-       );
-    }
-
+    // 4. Render the main view
     return (
       <ProjectView 
         project={activeProject} 
