@@ -57,7 +57,7 @@ export default function LoginPage() {
     if (user && (!user.displayName || !user.photoURL)) {
       try {
         await updateProfile(user, {
-          displayName: user.displayName || "demo",
+          displayName: user.displayName || user.email?.split('@')[0],
           photoURL: user.photoURL || `https://i.pravatar.cc/150?u=${user.uid}`
         });
         // You might want to reload the user to get the updated info
