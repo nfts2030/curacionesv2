@@ -46,7 +46,7 @@ export default function ProjectSidebar({ projects, activeProject, setActiveProje
         <SidebarGroup>
           <SidebarGroupLabel className="flex items-center gap-2 text-base font-semibold">
             <Users className="h-6 w-6 text-emerald-400" />
-            <span>GROUPS</span>
+            <span>GRUPOS</span>
           </SidebarGroupLabel>
           <div className="p-2 space-y-2">
             <div className="flex items-center gap-2">
