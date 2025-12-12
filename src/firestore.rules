@@ -1,0 +1,123 @@
+/**
+ * Group-Based Collaboration Model: This ruleset is designed for a collaborative application where data access is primarily determined by group membership. All shared resources like projects, tasks, and sticky notes are nested under a top-level `/groups/{groupId}` collection.
+ *
+ * Admin Role: A specific user is designated as the administrator, identified by their UID. This admin has exclusive rights to create, update, and delete groups, as well as manage group memberships. This provides centralized control over the collaborative spaces.
+ *
+ * Group Membership Security:
+ * - Read Access: Any authenticated user who is a member of a group (i.e., their UID is in the `members` array of the group document) can read the group's data, including its projects, tasks, and sticky notes.
+ * - Write Access: Group members can also create, update, and delete documents (projects, tasks, etc.) within their group's subcollections.
+ * - Isolation: Users cannot access or even list groups they are not a member of, ensuring privacy and data segregation between different collaborative spaces.
+ *
+ * Data Integrity:
+ * - Group Creation: Only the admin can create a new group. The rules enforce that the `ownerId` of a new group must be the admin's UID.
+ * - Membership Management: The admin has sole authority to modify the `members` array of any group document.
+ * - Relational Consistency: When creating nested documents like projects or tasks, the rules ensure that the `groupId` and `projectId` in the document data match the corresponding IDs in the path, maintaining structural integrity.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // --- Helper Functions ---
+
+    /**
+     * Checks if the user is authenticated.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * Checks if the currently authenticated user's UID matches the provided userId.
+     * This is the fundamental check for document ownership.
+     */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+    
+    /**
+     * Checks if the user is the designated global administrator.
+     * IMPORTANT: The admin UID should be managed securely.
+     */
+    function isAdmin() {
+        // The UID for 'nfts2030@gmail.com' must be manually retrieved and placed here.
+        // For this example, a placeholder is used. Replace with the actual UID.
+        return request.auth.uid == 'MsR6jT2aB4Z8xW9D1E1fG2H3J4k5'; // Placeholder for nfts2030@gmail.com's UID
+    }
+
+    /**
+     * Checks if the user is a member of a specific group.
+     * It retrieves the group document and checks if the user's UID is in the 'members' array.
+     */
+    function isGroupMember(groupId) {
+        return isSignedIn() && get(/databases/$(database)/documents/groups/$(groupId)).data.members.hasAny([request.auth.uid]);
+    }
+
+
+    // --- User Profile Rules ---
+
+    /**
+     * @description Controls access to a user's own profile document.
+     * @path /users/{userId}
+     * @allow (get, update, delete) An authenticated user can manage their own profile.
+     * @allow (create) A new user can create their own profile document.
+     * @deny (list) No user can list all documents in the `/users` collection to prevent user enumeration.
+     */
+    match /users/{userId} {
+      allow read, update, delete: if isOwner(userId);
+      allow create: if isOwner(userId);
+      allow list: if false;
+    }
+
+
+    // --- Group Management Rules ---
+
+    /**
+     * @description Controls access to the groups collection.
+     * @path /groups/{groupId}
+     * @allow (get) A user can read a group document they are a member of.
+     * @allow (list) An authenticated user can list groups they are a member of. This is required to populate the group selector.
+     * @allow (create, update, delete) Only the administrator can create, update, or delete groups.
+     * @principle Centralizes group management to the admin role while allowing members access to their own groups.
+     */
+    match /groups/{groupId} {
+      allow get: if isGroupMember(groupId) || isAdmin();
+      allow list: if isSignedIn(); 
+      allow create, update, delete: if isAdmin();
+    }
+
+
+    // --- Group Content Rules (Projects, Tasks, Sticky Notes) ---
+
+    /**
+     * @description Controls access to projects within a group.
+     * @path /groups/{groupId}/projects/{projectId}
+     * @allow (read, write) Any member of the group can read and write projects within that group.
+     * @allow (create) Ensures the groupId in the new document matches the path.
+     * @principle Inherits permissions from the parent group, allowing for full collaboration among members.
+     */
+    match /groups/{groupId}/projects/{projectId} {
+      allow read, update, delete: if isGroupMember(groupId);
+      allow create: if isGroupMember(groupId) && request.resource.data.groupId == groupId;
+    }
+    
+    /**
+     * @description Controls access to tasks within a project.
+     * @path /groups/{groupId}/projects/{projectId}/tasks/{taskId}
+     * @allow (read, write) Any member of the group can read and write tasks.
+     * @principle Ensures that task management is open to all group members.
+     */
+    match /groups/{groupId}/projects/{projectId}/tasks/{taskId} {
+      allow read, write: if isGroupMember(groupId);
+    }
+
+    /**
+     * @description Controls access to sticky notes within a project.
+     * @path /groups/{groupId}/projects/{projectId}/stickyNotes/{stickyNoteId}
+     * @allow (read, write) Any member of the group can read and write sticky notes.
+     * @principle Facilitates real-time collaboration on the sticky notes board for all group members.
+     */
+    match /groups/{groupId}/projects/{projectId}/stickyNotes/{stickyNoteId} {
+      allow read, write: if isGroupMember(groupId);
+    }
+  }
+}

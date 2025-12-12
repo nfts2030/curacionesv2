@@ -184,6 +184,7 @@ export default function VisionaryCanvas({ onLogout, user }: VisionaryCanvasProps
         ownerId: user.uid,
       };
       const newDoc = await addDoc(groupsCollection, newGroup);
+      // Set the newly created group as the active group
       setActiveGroup({...newGroup, id: newDoc.id});
       toast({
         title: "Group Created",
