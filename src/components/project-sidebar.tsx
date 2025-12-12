@@ -29,7 +29,7 @@ export default function ProjectSidebar({ projects, activeProject, setActiveProje
       </SidebarHeader>
       <SidebarContent className="p-2">
         <SidebarMenu>
-          <div className="px-2 pb-2 text-xs font-medium text-gray-400">PROJECTS</div>
+          <div className="px-2 pb-2 text-sm font-bold text-gray-400 uppercase tracking-wider">PROJECTS</div>
           {projects.map((project) => (
             <SidebarMenuItem key={project.id}>
               <SidebarMenuButton 
