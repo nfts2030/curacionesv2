@@ -45,6 +45,11 @@ export default function TaskModal({ isOpen, onClose, task, onSave, users, projec
   }, [task, isOpen, users]);
 
   const handleSave = () => {
+    // projectId is now required for a task.
+    if (!projectId) {
+      console.error("Cannot save task without a projectId");
+      return;
+    }
     const taskData: Partial<Task> = {
       projectId,
       title,

@@ -38,6 +38,12 @@ export default function StickyNotesBoard({ notes, projectId, updateStickyNote, a
   }, []);
 
   const handleAddNote = () => {
+    // projectId is required for a new note.
+    if (!projectId) {
+      console.error("Cannot add note without a projectId");
+      toast({ variant: "destructive", title: "Error", description: "A project must be selected to add a note." });
+      return;
+    }
     const newNote: Partial<StickyNoteType> = {
       projectId,
       content: 'New note...',

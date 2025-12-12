@@ -4,8 +4,8 @@ import { SidebarProvider, Sidebar, SidebarInset } from '@/components/ui/sidebar'
 import ProjectSidebar from '@/components/project-sidebar';
 import ProjectView from '@/components/project-view';
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
-import { collection, doc, writeBatch } from 'firebase/firestore';
-import type { Project, Task, StickyNote, User } from '@/lib/types';
+import { collection, doc, writeBatch, query, where } from 'firebase/firestore';
+import type { Project, Task, StickyNote, User, Group } from '@/lib/types';
 import { addDocumentNonBlocking, updateDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 import type { User as FirebaseUser } from 'firebase/auth';
 import { useToast } from '@/hooks/use-toast';
@@ -15,11 +15,15 @@ type VisionaryCanvasProps = {
   user: FirebaseUser;
 };
 
+// This is a placeholder UID for the admin user 'nfts2030@gmail.com'.
+// In a real application, you would get this dynamically or from a secure config.
+const ADMIN_UID = 'MsR6jT2aB4Z8xW9D1E1fG2H3J4k5';
+
 export default function VisionaryCanvas({ onLogout, user }: VisionaryCanvasProps) {
   const firestore = useFirestore();
   const { toast } = useToast();
+  const isAdmin = user.uid === ADMIN_UID;
 
-  // Create a mock user list based on the logged-in user to avoid security rule violations.
   const users: User[] = useMemo(() => {
     if (!user) return [];
     return [
@@ -32,84 +36,111 @@ export default function VisionaryCanvas({ onLogout, user }: VisionaryCanvasProps
     ];
   }, [user]);
 
+  // Fetch groups the user is a member of
+  const groupsQuery = useMemoFirebase(() => 
+    query(collection(firestore, 'groups'), where('members', 'array-contains', user.uid)),
+    [firestore, user.uid]
+  );
+  const { data: groups, isLoading: groupsLoading } = useCollection<Group>(groupsQuery);
 
-  // Memoize Firestore references
-  const projectsRef = useMemoFirebase(() => collection(firestore, 'users', user.uid, 'projects'), [firestore, user.uid]);
-  
-  // Fetch data using hooks
-  const { data: projects, isLoading: projectsLoading } = useCollection<Project>(projectsRef);
-
+  const [activeGroup, setActiveGroup] = useState<Group | null>(null);
   const [activeProject, setActiveProject] = useState<Project | null>(null);
 
-  // Set active project once projects are loaded
+  // Set active group when groups load
   useEffect(() => {
-    if (projects && projects.length > 0 && !activeProject) {
-      setActiveProject(projects[0]);
-    } else if (projects && !projects.find(p => p.id === activeProject?.id)) {
-      setActiveProject(projects[0] || null);
+    if (groups && groups.length > 0 && !activeGroup) {
+      setActiveGroup(groups[0]);
+    } else if (groups && !groups.find(g => g.id === activeGroup?.id)) {
+      setActiveGroup(groups[0] || null);
+    }
+  }, [groups, activeGroup]);
+
+  // Memoize Firestore references based on active group and project
+  const projectsRef = useMemoFirebase(() => 
+    activeGroup ? collection(firestore, 'groups', activeGroup.id, 'projects') : null,
+    [firestore, activeGroup]
+  );
+  
+  const { data: projects, isLoading: projectsLoading } = useCollection<Project>(projectsRef);
+
+  // Set active project when projects load or active group changes
+  useEffect(() => {
+    if (projects && projects.length > 0) {
+      // If there's no active project or the active project isn't in the current list, set one.
+      if (!activeProject || !projects.find(p => p.id === activeProject.id)) {
+        setActiveProject(projects[0]);
+      }
+    } else {
+      // If there are no projects in the active group, clear the active project
+      setActiveProject(null);
     }
   }, [projects, activeProject]);
 
+
   const tasksRef = useMemoFirebase(() => 
-    activeProject ? collection(firestore, 'users', user.uid, 'projects', activeProject.id, 'tasks') : null,
-    [firestore, user.uid, activeProject]
+    activeProject ? collection(firestore, 'groups', activeGroup!.id, 'projects', activeProject.id, 'tasks') : null,
+    [firestore, activeGroup, activeProject]
   );
   const stickyNotesRef = useMemoFirebase(() => 
-    activeProject ? collection(firestore, 'users', user.uid, 'projects', activeProject.id, 'stickyNotes') : null,
-    [firestore, user.uid, activeProject]
+    activeProject ? collection(firestore, 'groups', activeGroup!.id, 'projects', activeProject.id, 'stickyNotes') : null,
+    [firestore, activeGroup, activeProject]
   );
   
   const { data: tasks, isLoading: tasksLoading } = useCollection<Task>(tasksRef);
   const { data: stickyNotes, isLoading: stickyNotesLoading } = useCollection<StickyNote>(stickyNotesRef);
 
   const updateTask = (updatedTask: Partial<Task>) => {
-    if (!activeProject || !updatedTask.id) return;
-    const taskRef = doc(firestore, 'users', user.uid, 'projects', activeProject.id, 'tasks', updatedTask.id);
+    if (!activeGroup || !activeProject || !updatedTask.id) return;
+    const taskRef = doc(firestore, 'groups', activeGroup.id, 'projects', activeProject.id, 'tasks', updatedTask.id);
     updateDocumentNonBlocking(taskRef, updatedTask);
   };
   
   const addTask = (newTask: Partial<Task>) => {
-    if (!activeProject) return;
-    const newTasksRef = collection(firestore, 'users', user.uid, 'projects', activeProject.id, 'tasks');
-    addDocumentNonBlocking(newTasksRef, { ...newTask, ownerId: user.uid });
+    if (!activeGroup || !activeProject) return;
+    const newTasksRef = collection(firestore, 'groups', activeGroup.id, 'projects', activeProject.id, 'tasks');
+    addDocumentNonBlocking(newTasksRef, { ...newTask });
   }
 
   const updateStickyNote = (updatedNote: Partial<StickyNote>) => {
-    if (!activeProject || !updatedNote.id) return;
-    const noteRef = doc(firestore, 'users', user.uid, 'projects', activeProject.id, 'stickyNotes', updatedNote.id);
+    if (!activeGroup || !activeProject || !updatedNote.id) return;
+    const noteRef = doc(firestore, 'groups', activeGroup.id, 'projects', activeProject.id, 'stickyNotes', updatedNote.id);
     updateDocumentNonBlocking(noteRef, updatedNote);
   }
   
   const addStickyNote = (newNote: Partial<StickyNote>) => {
-    if (!activeProject) return;
-    const newNotesRef = collection(firestore, 'users', user.uid, 'projects', activeProject.id, 'stickyNotes');
-    addDocumentNonBlocking(newNotesRef, { ...newNote, ownerId: user.uid });
+    if (!activeGroup || !activeProject) return;
+    const newNotesRef = collection(firestore, 'groups', activeGroup.id, 'projects', activeProject.id, 'stickyNotes');
+    addDocumentNonBlocking(newNotesRef, { ...newNote });
   }
   
   const updateAllStickyNotes = async (updatedNotes: StickyNote[]) => {
-    if (!activeProject) return;
+    if (!activeGroup || !activeProject) return;
     const batch = writeBatch(firestore);
     updatedNotes.forEach(note => {
-      const noteRef = doc(firestore, 'users', user.uid, 'projects', activeProject.id, 'stickyNotes', note.id);
+      const noteRef = doc(firestore, 'groups', activeGroup.id, 'projects', activeProject.id, 'stickyNotes', note.id);
       batch.update(noteRef, { x: note.x, y: note.y });
     });
     await batch.commit();
   }
 
   const handleNewProject = () => {
+    if (!activeGroup) {
+      toast({ variant: 'destructive', title: "No Active Group", description: "You must select a group before adding a project." });
+      return;
+    }
     const projectName = prompt("Enter the name for your new project:");
     if (projectName && projectName.trim() !== "") {
       const newProject = {
         name: projectName.trim(),
-        ownerId: user.uid,
+        groupId: activeGroup.id,
       };
-      addDocumentNonBlocking(projectsRef, newProject).then((docRef) => {
+      addDocumentNonBlocking(projectsRef!, newProject).then((docRef) => {
         if(docRef) {
           setActiveProject({ ...newProject, id: docRef.id });
         }
         toast({
           title: "Project Created",
-          description: `"${projectName}" has been successfully created.`,
+          description: `"${projectName}" has been successfully created in group "${activeGroup.name}".`,
         });
       });
     }

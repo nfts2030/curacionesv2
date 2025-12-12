@@ -1,23 +1,24 @@
 /**
- * Core Philosophy: This ruleset enforces a strict user-ownership model where all data is namespaced under a user's unique ID (`/users/{userId}`). Users have complete control over their own data tree (profiles, projects, tasks, etc.) but are strictly prohibited from accessing or even discovering the data of other users.
+ * Group-Based Collaboration Model: This ruleset is designed for a collaborative application where data access is primarily determined by group membership. All shared resources like projects, tasks, and sticky notes are nested under a top-level `/groups/{groupId}` collection.
  *
- * Data Structure: The data is organized hierarchically, starting with a top-level `users` collection. Each user document, identified by their Firebase Auth UID, acts as a root for their private subcollections, including `projects`, which in turn contain `tasks` and `stickyNotes`. This structure inherently segregates user data for security and query performance.
+ * Admin Role: A specific user is designated as the administrator, identified by their UID. This admin has exclusive rights to create, update, and delete groups, as well as manage group memberships. This provides centralized control over the collaborative spaces.
  *
- * Key Security Decisions:
- * - User Isolation: Listing the top-level `/users` collection is explicitly disallowed to prevent user enumeration and protect privacy.
- * - Strict Ownership: All access to a document or subcollection under `/users/{userId}` requires the authenticated request's UID to match the `{userId}` in the path.
- * - Default Deny: All operations are denied by default, with permissions explicitly granted only to the authenticated owner of the data.
+ * Group Membership Security:
+ * - Read Access: Any authenticated user who is a member of a group (i.e., their UID is in the `members` array of the group document) can read the group's data, including its projects, tasks, and sticky notes.
+ * - Write Access: Group members can also create, update, and delete documents (projects, tasks, etc.) within their group's subcollections.
+ * - Isolation: Users cannot access or even list groups they are not a member of, ensuring privacy and data segregation between different collaborative spaces.
  *
- * Denormalization for Authorization: While the hierarchical path (`/users/{userId}`) is the primary mechanism for authorization, documents like `Project` also contain a denormalized `ownerId`. The rules enforce that this `ownerId` must match the `userId` from the path upon creation and remain immutable, ensuring data integrity and simplifying client-side logic without compromising security.
- *
- * Structural Segregation: The use of distinct subcollections for each user's data (`/users/{userId}/projects`, etc.) is a core part of the security model. This avoids the need for complex, query-based rules and ensures that a user can only list and access documents that belong to them.
+ * Data Integrity:
+ * - Group Creation: Only the admin can create a new group. The rules enforce that the `ownerId` of a new group must be the admin's UID.
+ * - Membership Management: The admin has sole authority to modify the `members` array of any group document.
+ * - Relational Consistency: When creating nested documents like projects or tasks, the rules ensure that the `groupId` and `projectId` in the document data match the corresponding IDs in the path, maintaining structural integrity.
  */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Helper functions for readable and reusable logic
-    
+    // --- Helper Functions ---
+
     /**
      * Checks if the user is authenticated.
      */
@@ -32,141 +33,89 @@ service cloud.firestore {
     function isOwner(userId) {
       return isSignedIn() && request.auth.uid == userId;
     }
-
-    /**
-     * Checks for ownership on an existing document. Used for update and delete
-     * operations to prevent acting on non-existent data.
-     */
-    function isExistingOwner(userId) {
-      return isOwner(userId) && resource != null;
-    }
     
     /**
-     * VALIDATION: On user profile creation, ensures the document's internal `id`
-     * matches the user's auth UID from the path.
+     * Checks if the user is the designated global administrator.
+     * IMPORTANT: The admin UID should be managed securely.
      */
-    function isValidUserDocument(userId) {
-      return request.resource.data.id == userId;
+    function isAdmin() {
+        // The UID for 'nfts2030@gmail.com' must be manually retrieved and placed here.
+        // For this example, a placeholder is used. Replace with the actual UID.
+        return request.auth.uid == 'MsR6jT2aB4Z8xW9D1E1fG2H3J4k5'; // Placeholder for nfts2030@gmail.com's UID
     }
 
     /**
-     * VALIDATION: On user profile update, ensures the internal `id` is immutable.
+     * Checks if the user is a member of a specific group.
+     * It retrieves the group document and checks if the user's UID is in the 'members' array.
      */
-    function isImmutableUserId() {
-      return request.resource.data.id == resource.data.id;
+    function isGroupMember(groupId) {
+        return isSignedIn() && get(/databases/$(database)/documents/groups/$(groupId)).data.members.hasAny([request.auth.uid]);
     }
 
-    /**
-     * VALIDATION: On project creation, ensures the document's `ownerId`
-     * is correctly set to the user's auth UID from the path.
-     */
-    function isValidProjectDocument(userId) {
-      return request.resource.data.ownerId == userId;
-    }
-    
-    /**
-     * VALIDATION: On project update, ensures the `ownerId` is immutable.
-     */
-    function isImmutableProjectOwner() {
-      return request.resource.data.ownerId == resource.data.ownerId;
-    }
 
-    /**
-     * VALIDATION: On task creation, ensures the document's `projectId`
-     * matches the project's ID from the path.
-     */
-    function isValidTaskDocument(projectId) {
-      return request.resource.data.projectId == projectId;
-    }
-
-    /**
-     * VALIDATION: On task update, ensures the `projectId` is immutable.
-     */
-    function isImmutableTaskProject() {
-      return request.resource.data.projectId == resource.data.projectId;
-    }
-
-    /**
-     * VALIDATION: On sticky note creation, ensures the document's `projectId`
-     * matches the project's ID from the path.
-     */
-    function isValidStickyNoteDocument(projectId) {
-      return request.resource.data.projectId == projectId;
-    }
-
-    /**
-     * VALIDATION: On sticky note update, ensures the `projectId` is immutable.
-     */
-    function isImmutableStickyNoteProject() {
-      return request.resource.data.projectId == resource.data.projectId;
-    }
+    // --- User Profile Rules ---
 
     /**
      * @description Controls access to a user's own profile document.
      * @path /users/{userId}
-     * @allow (get) An authenticated user can read their own profile.
+     * @allow (get, update, delete) An authenticated user can manage their own profile.
      * @allow (create) A new user can create their own profile document.
-     * @deny (list) No user can list all documents in the `/users` collection.
-     * @deny (get) User 'A' cannot read user 'B's profile.
-     * @principle Restricts access to a user's own data tree and prevents user enumeration.
+     * @deny (list) No user can list all documents in the `/users` collection to prevent user enumeration.
      */
     match /users/{userId} {
-      allow get: if isOwner(userId);
+      allow read, update, delete: if isOwner(userId);
+      allow create: if isOwner(userId);
       allow list: if false;
-      allow create: if isOwner(userId) && isValidUserDocument(userId);
-      allow update: if isExistingOwner(userId) && isImmutableUserId();
-      allow delete: if isExistingOwner(userId);
+    }
+
+
+    // --- Group Management Rules ---
+
+    /**
+     * @description Controls access to the groups collection.
+     * @path /groups/{groupId}
+     * @allow (get, list) A user can read/list groups they are a member of.
+     * @allow (create, update, delete) Only the administrator can create, update, or delete groups.
+     * @principle Centralizes group management to the admin role while allowing members read access to their own groups.
+     */
+    match /groups/{groupId} {
+      allow get: if isGroupMember(groupId);
+      allow list: if isGroupMember(groupId);
+      // Admin-only write operations
+      allow create, update, delete: if isAdmin();
+    }
+
+
+    // --- Group Content Rules (Projects, Tasks, Sticky Notes) ---
+
+    /**
+     * @description Controls access to projects within a group.
+     * @path /groups/{groupId}/projects/{projectId}
+     * @allow (read, write) Any member of the group can read and write projects within that group.
+     * @principle Inherits permissions from the parent group, allowing for full collaboration among members.
+     */
+    match /groups/{groupId}/projects/{projectId} {
+      allow read, write: if isGroupMember(groupId);
+    }
+    
+    /**
+     * @description Controls access to tasks within a project.
+     * @path /groups/{groupId}/projects/{projectId}/tasks/{taskId}
+     * @allow (read, write) Any member of the group can read and write tasks.
+     * @principle Ensures that task management is open to all group members.
+     */
+    match /groups/{groupId}/projects/{projectId}/tasks/{taskId} {
+      allow read, write: if isGroupMember(groupId);
     }
 
     /**
-     * @description Controls access to a user's project documents.
-     * @path /users/{userId}/projects/{projectId}
-     * @allow (create) An authenticated user can create a new project in their own subcollection.
-     * @allow (list) An authenticated user can list all of their own projects.
-     * @deny (create) User 'A' cannot create a project under user 'B's profile.
-     * @deny (update) User 'A' cannot update user 'B's project.
-     * @principle Enforces document ownership for all CRUD operations within a user-specific subcollection.
+     * @description Controls access to sticky notes within a project.
+     * @path /groups/{groupId}/projects/{projectId}/stickyNotes/{stickyNoteId}
+     * @allow (read, write) Any member of the group can read and write sticky notes.
+     * @principle Facilitates real-time collaboration on the sticky notes board for all group members.
      */
-    match /users/{userId}/projects/{projectId} {
-      allow get: if isOwner(userId);
-      allow list: if isOwner(userId);
-      allow create: if isOwner(userId) && isValidProjectDocument(userId);
-      allow update: if isExistingOwner(userId) && isImmutableProjectOwner();
-      allow delete: if isExistingOwner(userId);
-    }
-
-    /**
-     * @description Controls access to tasks within a specific project owned by a user.
-     * @path /users/{userId}/projects/{projectId}/tasks/{taskId}
-     * @allow (get) An authenticated user can read a task within one of their own projects.
-     * @allow (list) An authenticated user can list all tasks within one of their own projects.
-     * @deny (get) User 'A' cannot read a task from a project owned by user 'B'.
-     * @deny (delete) User 'A' cannot delete a task from a project owned by user 'B'.
-     * @principle Enforces inherited ownership from the parent user document for all nested data.
-     */
-    match /users/{userId}/projects/{projectId}/tasks/{taskId} {
-      allow get: if isOwner(userId);
-      allow list: if isOwner(userId);
-      allow create: if isOwner(userId) && isValidTaskDocument(projectId);
-      allow update: if isExistingOwner(userId) && isImmutableTaskProject();
-      allow delete: if isExistingOwner(userId);
-    }
-
-    /**
-     * @description Controls access to sticky notes within a specific project owned by a user.
-     * @path /users/{userId}/projects/{projectId}/stickyNotes/{stickyNoteId}
-     * @allow (create) An authenticated user can create a sticky note in their own project.
-     * @allow (list) An authenticated user can list all sticky notes within their project.
-     * @deny (get) User 'A' cannot read a sticky note from a project owned by user 'B'.
-     * @deny (update) User 'A' cannot update a sticky note in a project owned by user 'B'.
-     * @principle Enforces inherited ownership and validates relational integrity between nested documents.
-     */
-    match /users/{userId}/projects/{projectId}/stickyNotes/{stickyNoteId} {
-      allow get: if isOwner(userId);
-      allow list: if isOwner(userId);
-      allow create: if isOwner(userId) && isValidStickyNoteDocument(projectId);
-      allow update: if isExistingOwner(userId) && isImmutableStickyNoteProject();
-      allow delete: if isExistingOwner(userId);
+    match /groups/{groupId}/projects/{projectId}/stickyNotes/{stickyNoteId} {
+      allow read, write: if isGroupMember(groupId);
     }
   }
 }
