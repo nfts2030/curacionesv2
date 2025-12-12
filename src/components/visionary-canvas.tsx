@@ -42,6 +42,7 @@ export default function VisionaryCanvas({ onLogout, user }: VisionaryCanvasProps
 
   const groupsQuery = useMemoFirebase(() => {
     if (!firestore || !user?.uid) return null;
+    // Admins see all groups, regular users only see groups they are members of.
     if (isAdmin) {
       return collection(firestore, 'groups');
     }
@@ -58,6 +59,7 @@ export default function VisionaryCanvas({ onLogout, user }: VisionaryCanvasProps
     if (userGroups && userGroups.length > 0 && !activeGroup) {
       setActiveGroup(userGroups[0]);
     } else if (userGroups && !userGroups.find(g => g.id === activeGroup?.id)) {
+      // If the active group is deleted or no longer visible, switch to the first available one.
       setActiveGroup(userGroups[0] || null);
     }
   }, [userGroups, activeGroup]);
@@ -149,7 +151,7 @@ export default function VisionaryCanvas({ onLogout, user }: VisionaryCanvasProps
       }
     }
   };
-
+  
   const handleOpenNewGroup = () => {
     setEditingGroup(null);
     setIsGroupModalOpen(true);
@@ -168,7 +170,7 @@ export default function VisionaryCanvas({ onLogout, user }: VisionaryCanvasProps
     if (editingGroup) {
       // Update existing group
       const groupRef = doc(firestore, 'groups', editingGroup.id);
-      await updateDoc(groupRef, groupData);
+      await updateDoc(groupRef, { name: groupData.name, members: groupData.members });
       toast({
         title: "Group Updated",
         description: `Group "${groupData.name}" has been updated.`,
@@ -177,10 +179,12 @@ export default function VisionaryCanvas({ onLogout, user }: VisionaryCanvasProps
       // Create new group
       const groupsCollection = collection(firestore, 'groups');
       const newGroup = {
-        ...groupData,
+        name: groupData.name,
+        members: groupData.members,
         ownerId: user.uid,
       };
-      await addDoc(groupsCollection, newGroup);
+      const newDoc = await addDoc(groupsCollection, newGroup);
+      setActiveGroup({...newGroup, id: newDoc.id});
       toast({
         title: "Group Created",
         description: `Group "${groupData.name}" has been created.`,
@@ -203,18 +207,25 @@ export default function VisionaryCanvas({ onLogout, user }: VisionaryCanvasProps
        );
     }
 
-    if (!userGroups || userGroups.length === 0) {
+    if (!isAdmin && (!userGroups || userGroups.length === 0)) {
       return (
         <div className="flex h-full w-full items-center justify-center bg-background/50">
             <div className="flex flex-col items-center gap-4 text-center">
                 <h2 className="font-headline text-2xl font-bold">No Groups Found</h2>
-                <p className="text-muted-foreground">You are not a member of any groups yet.</p>
-                 {isAdmin ? (
-                   <Button onClick={handleOpenNewGroup}>Create Your First Group</Button>
-                 ) : (
-                  <p className="text-sm text-muted-foreground max-w-md">Contact an administrator to be added to a group to start collaborating on projects.</p>
-                 )}
+                <p className="text-muted-foreground max-w-md">You are not a member of any groups yet. Contact an administrator to be added to a group to start collaborating on projects.</p>
             </div>
+        </div>
+      );
+    }
+
+    if (isAdmin && (!userGroups || userGroups.length === 0)) {
+      return (
+        <div className="flex h-full w-full items-center justify-center bg-background/50">
+          <div className="flex flex-col items-center gap-4 text-center">
+            <h2 className="font-headline text-2xl font-bold">Welcome, Admin!</h2>
+            <p className="text-muted-foreground">Create your first group to get started.</p>
+            <Button onClick={handleOpenNewGroup}>Create New Group</Button>
+          </div>
         </div>
       );
     }

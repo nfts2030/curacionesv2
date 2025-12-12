@@ -50,7 +50,7 @@ export default function ProjectSidebar({ projects, activeProject, setActiveProje
           </SidebarGroupLabel>
           <div className="p-2 space-y-2">
             <div className="flex items-center gap-2">
-              <Select value={activeGroup?.id} onValueChange={handleGroupChange}>
+              <Select value={activeGroup?.id || ''} onValueChange={handleGroupChange}>
                 <SelectTrigger className="w-full bg-gray-800 border-gray-700 text-white">
                   <SelectValue placeholder="Select a group" />
                 </SelectTrigger>
