@@ -98,7 +98,7 @@ export default function StickyNotesBoard({ notes, projectId, updateStickyNote, a
         </Button>
         <Button onClick={handleAddNote} className="bg-primary hover:bg-primary/90 text-primary-foreground">
           <Plus className="mr-2 h-4 w-4" />
-          Add Note
+          Nueva Notita
         </Button>
       </div>
       <div ref={boardRef} className="flex-1 bg-card/30 rounded-lg border border-border/50 relative overflow-hidden">
