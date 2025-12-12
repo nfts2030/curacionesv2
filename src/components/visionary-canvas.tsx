@@ -9,6 +9,7 @@ import type { Project, Task, StickyNote, User, Group } from '@/lib/types';
 import { addDocumentNonBlocking, updateDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 import type { User as FirebaseUser } from 'firebase/auth';
 import { useToast } from '@/hooks/use-toast';
+import { Skeleton } from './ui/skeleton';
 
 type VisionaryCanvasProps = {
   onLogout: () => void;
@@ -145,6 +146,18 @@ export default function VisionaryCanvas({ onLogout, user }: VisionaryCanvasProps
       });
     }
   };
+
+  if (groupsLoading) {
+    return (
+        <div className="flex h-screen w-screen items-center justify-center bg-background">
+            <div className="flex flex-col items-center gap-4">
+                <p className="text-muted-foreground">Loading groups...</p>
+                <Skeleton className="h-4 w-[250px]" />
+                <Skeleton className="h-4 w-[200px]" />
+            </div>
+        </div>
+    );
+  }
   
   return (
     <SidebarProvider>
