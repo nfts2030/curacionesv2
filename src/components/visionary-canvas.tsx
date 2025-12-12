@@ -3,7 +3,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { SidebarProvider, Sidebar, SidebarInset } from '@/components/ui/sidebar';
 import ProjectSidebar from '@/components/project-sidebar';
 import ProjectView from '@/components/project-view';
-import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { useFirestore, useUser, useCollection, useMemoFirebase } from '@/firebase';
 import { collection, doc, writeBatch, query, where } from 'firebase/firestore';
 import type { Project, Task, StickyNote, User, Group } from '@/lib/types';
 import { addDocumentNonBlocking, updateDocumentNonBlocking } from '@/firebase/non-blocking-updates';
@@ -22,6 +22,7 @@ export default function VisionaryCanvas({ onLogout, user }: VisionaryCanvasProps
   const firestore = useFirestore();
   const { toast } = useToast();
   const isAdmin = user.uid === ADMIN_UID;
+  const { isUserLoading } = useUser();
 
   const users: User[] = useMemo(() => {
     if (!user) return [];
@@ -38,11 +39,16 @@ export default function VisionaryCanvas({ onLogout, user }: VisionaryCanvasProps
   // Step 1: Fetch groups the user is a member of.
   // This query is now secured by Firestore rules to only return groups containing the user's UID.
   const groupsQuery = useMemoFirebase(() => {
-    if (!firestore || !user?.uid) return null;
+    // CRITICAL FIX: Ensure user and firestore are fully loaded before creating the query.
+    // This prevents a race condition where the query might run without a user.uid.
+    if (!firestore || !user?.uid) {
+      return null;
+    }
     // IMPORTANT: This query is what the security rule `allow list: if request.query.where.members.hasAny([request.auth.uid])` is based on.
     // It ensures that users can only fetch the groups they are members of.
     return query(collection(firestore, 'groups'), where('members', 'array-contains', user.uid));
   },[firestore, user?.uid]);
+  
   const { data: groups, isLoading: groupsLoading } = useCollection<Group>(groupsQuery);
 
   const [activeGroup, setActiveGroup] = useState<Group | null>(null);
@@ -165,6 +171,11 @@ export default function VisionaryCanvas({ onLogout, user }: VisionaryCanvasProps
   );
 
   const renderContent = () => {
+    // 0. Wait for user to be fully loaded.
+    if (isUserLoading) {
+       return renderLoadingState('Authenticating...');
+    }
+
     // 1. Wait for groups to finish loading
     if (groupsLoading) {
       return renderLoadingState('Loading groups...');
