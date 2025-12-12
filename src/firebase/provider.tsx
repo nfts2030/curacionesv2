@@ -185,5 +185,12 @@ export const useUser = (): UserHookResult => {
     throw new Error('useUser must be used within a FirebaseProvider.');
   }
   const { user, isUserLoading, userError } = context;
-  return { user, isUserLoading, userError };
+  
+  // CRITICAL FIX: Memoize the returned object to prevent unnecessary re-renders
+  // in consuming components. This stabilizes the user object reference.
+  return useMemo(() => ({
+    user,
+    isUserLoading,
+    userError
+  }), [user, isUserLoading, userError]);
 };

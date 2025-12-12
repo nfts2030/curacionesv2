@@ -47,7 +47,7 @@ export default function VisionaryCanvas({ onLogout, user }: VisionaryCanvasProps
     // IMPORTANT: This query is what the security rule `allow list: if request.query.where.members.hasAny([request.auth.uid])` is based on.
     // It ensures that users can only fetch the groups they are members of.
     return query(collection(firestore, 'groups'), where('members', 'array-contains', user.uid));
-  },[firestore, user]); // DEPEND ON the user object itself.
+  },[firestore, user?.uid]); // DEPEND ON user.uid to be explicit.
   
   const { data: groups, isLoading: groupsLoading } = useCollection<Group>(groupsQuery);
 
@@ -247,5 +247,3 @@ export default function VisionaryCanvas({ onLogout, user }: VisionaryCanvasProps
     </SidebarProvider>
   );
 }
-
-    
