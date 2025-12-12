@@ -67,9 +67,9 @@ export default function ProjectSidebar({ projects, activeProject, setActiveProje
               )}
             </div>
             {isAdmin && (
-              <Button onClick={onNewGroup} variant="outline" className="w-full border-dashed border-sidebar-border text-sidebar-foreground/70 hover:text-sidebar-foreground hover:bg-sidebar-accent/10">
+              <Button onClick={onNewGroup} variant="default" className="w-full bg-sidebar-accent/90 text-sidebar-accent-foreground hover:bg-sidebar-accent">
                 <PlusCircle className="mr-2 h-4 w-4" />
-                New Group
+                NUEVO GRUPO
               </Button>
             )}
           </div>
