@@ -37,10 +37,10 @@ export default function VisionaryCanvas({ onLogout, user }: VisionaryCanvasProps
   }, [user]);
 
   // Fetch groups the user is a member of
-  const groupsQuery = useMemoFirebase(() => 
-    query(collection(firestore, 'groups'), where('members', 'array-contains', user.uid)),
-    [firestore, user.uid]
-  );
+  const groupsQuery = useMemoFirebase(() => {
+    if (!firestore || !user?.uid) return null;
+    return query(collection(firestore, 'groups'), where('members', 'array-contains', user.uid));
+  },[firestore, user?.uid]);
   const { data: groups, isLoading: groupsLoading } = useCollection<Group>(groupsQuery);
 
   const [activeGroup, setActiveGroup] = useState<Group | null>(null);
