@@ -73,7 +73,7 @@ export default function LoginPage({ onLogin }: LoginPageProps) {
               </div>
             </div>
             <Button type="submit" className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-bold" disabled={isLoggingIn}>
-              {isLoggingIn ? 'Signing In...' : 'Sign In'}
+              {isLoggingIn ? 'Iniciando sesión...' : 'Entra Ahora!'}
             </Button>
           </form>
         </CardContent>
