@@ -93,7 +93,7 @@
 
 @layer components {
   .sidebar {
-    --sidebar-background: 147 80% 5%;
+    --sidebar-background: 147 60% 10%;
     --sidebar-foreground: 147 15% 95%;
     --sidebar-border: 147 50% 15%;
     --sidebar-ring: 147 80% 70%;
@@ -102,7 +102,7 @@
   }
 
   .dark .sidebar {
-    --sidebar-background: 147 80% 5%;
+    --sidebar-background: 147 60% 10%;
     --sidebar-foreground: 147 15% 95%;
     --sidebar-border: 147 50% 15%;
     --sidebar-ring: 147 80% 70%;
