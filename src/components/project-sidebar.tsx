@@ -50,7 +50,7 @@ export default function ProjectSidebar({
     }
   };
   
-  const userDisplayName = user.displayName || user.email?.split('@')[0];
+  const userDisplayName = user.displayName || user.email?.split('@')[0] || 'User';
   const userAvatarFallback = userDisplayName ? userDisplayName.charAt(0).toUpperCase() : '?';
 
   return (
@@ -65,7 +65,7 @@ export default function ProjectSidebar({
       </SidebarHeader>
       <SidebarContent className="p-2">
         <SidebarGroup>
-          <SidebarGroupLabel className="flex items-center gap-2 text-base font-semibold">
+          <SidebarGroupLabel className="flex items-center gap-2">
             <Users className="h-6 w-6 text-emerald-400" />
             <span className="text-base font-semibold">GRUPOS</span>
           </SidebarGroupLabel>
