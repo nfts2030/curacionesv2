@@ -50,8 +50,8 @@ export default function ProjectSidebar({
     }
   };
   
-  const userDisplayName = user.displayName ?? user.email?.split('@')[0];
-  const userAvatarFallback = userDisplayName ? userDisplayName.charAt(0) : '?';
+  const userDisplayName = user.displayName || user.email?.split('@')[0];
+  const userAvatarFallback = userDisplayName ? userDisplayName.charAt(0).toUpperCase() : '?';
 
   return (
     <>

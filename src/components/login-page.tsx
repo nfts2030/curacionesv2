@@ -54,13 +54,15 @@ export default function LoginPage() {
 
   const checkAndUpdateProfile = async (userCredential: UserCredential) => {
     const user = userCredential.user;
+    // Update profile if displayName or photoURL is missing.
     if (user && (!user.displayName || !user.photoURL)) {
       try {
+        const username = user.email?.split('@')[0];
         await updateProfile(user, {
-          displayName: user.displayName || user.email?.split('@')[0],
+          displayName: user.displayName || username,
           photoURL: user.photoURL || `https://i.pravatar.cc/150?u=${user.uid}`
         });
-        // You might want to reload the user to get the updated info
+        // Reload user to get the latest profile data
         await user.reload();
       } catch (error) {
         console.error("Error updating profile: ", error);
