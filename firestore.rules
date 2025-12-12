@@ -95,7 +95,7 @@ service cloud.firestore {
      * @principle Inherits permissions from the parent group, allowing for full collaboration among members.
      */
     match /groups/{groupId}/projects/{projectId} {
-      allow read, write: if isGroupMember(groupId);
+      allow list, read, write: if isGroupMember(groupId);
       allow create: if isGroupMember(groupId) && request.resource.data.groupId == groupId;
     }
     
