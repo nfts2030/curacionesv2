@@ -16,8 +16,8 @@
     --secondary-foreground: 147 15% 95%;
     --muted: 147 50% 15%;
     --muted-foreground: 147 15% 70%;
-    --accent: 147 90% 70%;
-    --accent-foreground: 147 90% 15%;
+    --accent: 38 92% 50%;
+    --accent-foreground: 38 92% 10%;
     --destructive: 0 63% 31%;
     --destructive-foreground: 210 40% 98%;
     --border: 147 50% 20%;
@@ -43,8 +43,8 @@
     --secondary-foreground: 147 15% 95%;
     --muted: 147 50% 15%;
     --muted-foreground: 147 15% 70%;
-    --accent: 147 90% 70%;
-    --accent-foreground: 147 90% 15%;
+    --accent: 38 92% 50%;
+    --accent-foreground: 38 92% 10%;
     --destructive: 0 63% 31%;
     --destructive-foreground: 210 40% 98%;
     --border: 147 50% 20%;
@@ -88,5 +88,25 @@
 
   ::-webkit-scrollbar-thumb:hover {
     background: hsl(var(--accent));
+  }
+}
+
+@layer components {
+  .sidebar {
+    --sidebar-background: 147 60% 7%;
+    --sidebar-foreground: 147 15% 95%;
+    --sidebar-border: 147 50% 15%;
+    --sidebar-ring: 147 80% 70%;
+    --sidebar-accent: 147 80% 60%;
+    --sidebar-accent-foreground: 147 80% 10%;
+  }
+
+  .dark .sidebar {
+    --sidebar-background: 147 60% 7%;
+    --sidebar-foreground: 147 15% 95%;
+    --sidebar-border: 147 50% 15%;
+    --sidebar-ring: 147 80% 70%;
+    --sidebar-accent: 147 80% 60%;
+    --sidebar-accent-foreground: 147 80% 10%;
   }
 }
