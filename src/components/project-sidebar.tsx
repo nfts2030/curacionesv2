@@ -76,28 +76,35 @@ export default function ProjectSidebar({ projects, activeProject, setActiveProje
         </SidebarGroup>
         
         <SidebarSeparator />
-
-        <div className="px-2 pb-2">
-            <Button onClick={onNewProject} variant="outline" className="w-full border-dashed border-sidebar-border text-sidebar-foreground/70 hover:text-sidebar-foreground hover:bg-sidebar-accent/10" disabled={!activeGroup}>
-              <PlusCircle className="mr-2 h-4 w-4" />
-              New Project
-            </Button>
-        </div>
-        <SidebarMenu>
-          <div className="px-2 pb-2 text-sm font-bold text-gray-400">PROJECTS</div>
-          {projects.map((project) => (
-            <SidebarMenuItem key={project.id}>
-              <SidebarMenuButton
-                onClick={() => setActiveProject(project)}
-                isActive={activeProject?.id === project.id}
-                className={`font-body ${activeProject?.id === project.id ? 'bg-gray-700 text-white' : 'text-gray-300 hover:bg-gray-800 hover:text-white'}`}
-              >
-                <Folder className="h-4 w-4" />
-                <span>{project.name}</span>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          ))}
-        </SidebarMenu>
+        
+        <SidebarGroup>
+            <SidebarGroupLabel className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                    <Folder className="h-4 w-4" />
+                    <span>PROJECTS</span>
+                </div>
+            </SidebarGroupLabel>
+            <div className="p-2 space-y-2">
+                 <Button onClick={onNewProject} variant="outline" className="w-full border-dashed border-sidebar-border text-sidebar-foreground/70 hover:text-sidebar-foreground hover:bg-sidebar-accent/10" disabled={!activeGroup}>
+                    <PlusCircle className="mr-2 h-4 w-4" />
+                    New Project
+                </Button>
+                <SidebarMenu>
+                  {projects.map((project) => (
+                    <SidebarMenuItem key={project.id}>
+                      <SidebarMenuButton
+                        onClick={() => setActiveProject(project)}
+                        isActive={activeProject?.id === project.id}
+                        className={`font-body ${activeProject?.id === project.id ? 'bg-gray-700 text-white' : 'text-gray-300 hover:bg-gray-800 hover:text-white'}`}
+                      >
+                        <Folder className="h-4 w-4" />
+                        <span>{project.name}</span>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  ))}
+                </SidebarMenu>
+            </div>
+        </SidebarGroup>
       </SidebarContent>
       <SidebarFooter>
         <div className="p-4 border-t border-gray-800 flex items-center justify-between">
