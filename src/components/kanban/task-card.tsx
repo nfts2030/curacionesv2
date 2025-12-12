@@ -41,7 +41,7 @@ export default function TaskCard({ task, users, onClick, onDragStart, isDragging
               <TooltipTrigger>
                 <Avatar className="h-8 w-8">
                   <AvatarImage src={assignedUser.avatarUrl} alt={assignedUser.name} />
-                  <AvatarFallback>{assignedUser.name.charAt(0)}</AvatarFallback>
+                  <AvatarFallback>{assignedUser.name ? assignedUser.name.charAt(0) : '?'}</AvatarFallback>
                 </Avatar>
               </TooltipTrigger>
               <TooltipContent className="bg-popover border-border text-foreground">

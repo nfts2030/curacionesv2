@@ -11,8 +11,8 @@ import { useToast } from '@/hooks/use-toast';
 type StickyNotesBoardProps = {
   notes: StickyNoteType[];
   projectId: string;
-  updateStickyNote: (note: StickyNoteType) => void;
-  addStickyNote: (note: StickyNoteType) => void;
+  updateStickyNote: (note: Partial<StickyNoteType>) => void;
+  addStickyNote: (note: Partial<StickyNoteType>) => void;
   updateAllStickyNotes: (notes: StickyNoteType[]) => void;
 };
 
@@ -38,8 +38,7 @@ export default function StickyNotesBoard({ notes, projectId, updateStickyNote, a
   }, []);
 
   const handleAddNote = () => {
-    const newNote: StickyNoteType = {
-      id: `note-${Date.now()}`,
+    const newNote: Partial<StickyNoteType> = {
       projectId,
       content: 'New note...',
       color: noteColors[Math.floor(Math.random() * noteColors.length)],

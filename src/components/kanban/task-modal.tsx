@@ -8,13 +8,12 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import AnnotationCanvas from './annotation-canvas';
 import type { Task, User, TaskStatus } from '@/lib/types';
-import { mockUsers } from '@/lib/data';
 
 type TaskModalProps = {
   isOpen: boolean;
   onClose: () => void;
   task: Task | null;
-  onSave: (task: Task) => void;
+  onSave: (task: Partial<Task>) => void;
   users: User[];
   projectId: string;
 };
@@ -30,24 +29,23 @@ export default function TaskModal({ isOpen, onClose, task, onSave, users, projec
   useEffect(() => {
     if (task) {
       setTitle(task.title);
-      setDescription(task.description);
-      setAssignedTo(task.assignedTo);
+      setDescription(task.description || '');
+      setAssignedTo(task.assignedTo || '');
       setStatus(task.status);
       setImageUrl(task.imageUrl);
       setAnnotations(task.annotations);
     } else {
       setTitle('');
       setDescription('');
-      setAssignedTo(mockUsers[0].id);
+      setAssignedTo(users[0]?.id || '');
       setStatus('pending');
       setImageUrl(undefined);
       setAnnotations(undefined);
     }
-  }, [task, isOpen]);
+  }, [task, isOpen, users]);
 
   const handleSave = () => {
-    const taskData: Task = {
-      id: task ? task.id : `task-${Date.now()}`,
+    const taskData: Partial<Task> = {
       projectId,
       title,
       description,

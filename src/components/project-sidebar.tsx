@@ -3,19 +3,19 @@ import { SidebarHeader, SidebarContent, SidebarFooter, SidebarMenu, SidebarMenuI
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Folder, LogOut } from 'lucide-react';
-import type { Project, User } from '@/lib/types';
+import type { Project } from '@/lib/types';
 import Image from 'next/image';
+import type { User as FirebaseUser } from 'firebase/auth';
 
 type ProjectSidebarProps = {
   projects: Project[];
-  activeProject: Project;
+  activeProject: Project | null;
   setActiveProject: (project: Project) => void;
   onLogout: () => void;
-  users: User[];
+  user: FirebaseUser;
 };
 
-export default function ProjectSidebar({ projects, activeProject, setActiveProject, onLogout, users }: ProjectSidebarProps) {
-  const currentUser = users[0]; // Simulated current user
+export default function ProjectSidebar({ projects, activeProject, setActiveProject, onLogout, user }: ProjectSidebarProps) {
 
   return (
     <>
@@ -29,13 +29,13 @@ export default function ProjectSidebar({ projects, activeProject, setActiveProje
       </SidebarHeader>
       <SidebarContent className="p-2">
         <SidebarMenu>
-          <div className="px-2 pb-2 text-sm font-bold text-gray-400 uppercase tracking-wider">PROJECTS</div>
+          <div className="px-2 pb-2 text-sm font-bold text-gray-400">PROJECTS</div>
           {projects.map((project) => (
             <SidebarMenuItem key={project.id}>
               <SidebarMenuButton 
                 onClick={() => setActiveProject(project)}
-                isActive={activeProject.id === project.id}
-                className={`font-body ${activeProject.id === project.id ? 'bg-gray-700 text-white' : 'text-gray-300 hover:bg-gray-800 hover:text-white'}`}
+                isActive={activeProject?.id === project.id}
+                className={`font-body ${activeProject?.id === project.id ? 'bg-gray-700 text-white' : 'text-gray-300 hover:bg-gray-800 hover:text-white'}`}
               >
                 <Folder className="h-4 w-4" />
                 <span>{project.name}</span>
@@ -48,10 +48,10 @@ export default function ProjectSidebar({ projects, activeProject, setActiveProje
         <div className="p-4 border-t border-gray-800 flex items-center justify-between">
            <div className="flex items-center gap-3">
             <Avatar>
-              <AvatarImage src={currentUser.avatarUrl} alt={currentUser.name} />
-              <AvatarFallback>{currentUser.name.charAt(0)}</AvatarFallback>
+              <AvatarImage src={user.photoURL ?? undefined} alt={user.displayName ?? ''} />
+              <AvatarFallback>{user.displayName ? user.displayName.charAt(0) : user.email?.charAt(0)}</AvatarFallback>
             </Avatar>
-            <span className="font-semibold text-white">{currentUser.name}</span>
+            <span className="font-semibold text-white">{user.displayName ?? user.email}</span>
           </div>
           <Button variant="ghost" size="icon" onClick={onLogout} className="text-gray-400 hover:text-white hover:bg-gray-800">
             <LogOut className="h-5 w-5" />

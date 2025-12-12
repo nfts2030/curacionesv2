@@ -1,34 +1,20 @@
 'use client';
-import { useState, useEffect } from 'react';
 import LoginPage from '@/components/login-page';
 import VisionaryCanvas from '@/components/visionary-canvas';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useUser } from '@/firebase';
+import { signOut } from 'firebase/auth';
+import { useAuth } from '@/firebase';
 
 export default function Home() {
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
+  const { user, isUserLoading } = useUser();
+  const auth = useAuth();
 
-  useEffect(() => {
-    // Simulate checking for an auth token
-    const token = localStorage.getItem('auth-token');
-    if (token) {
-      setIsAuthenticated(true);
-    }
-    setIsLoading(false);
-  }, []);
-
-  const handleLogin = () => {
-    // Simulate successful login
-    localStorage.setItem('auth-token', 'dummy-token');
-    setIsAuthenticated(true);
-  };
-  
   const handleLogout = () => {
-    localStorage.removeItem('auth-token');
-    setIsAuthenticated(false);
-  }
+    signOut(auth);
+  };
 
-  if (isLoading) {
+  if (isUserLoading) {
     return (
       <div className="flex h-screen w-screen items-center justify-center bg-background">
         <div className="flex flex-col items-center gap-4">
@@ -42,9 +28,9 @@ export default function Home() {
     );
   }
 
-  if (!isAuthenticated) {
-    return <LoginPage onLogin={handleLogin} />;
+  if (!user) {
+    return <LoginPage />;
   }
 
-  return <VisionaryCanvas onLogout={handleLogout} />;
+  return <VisionaryCanvas user={user} onLogout={handleLogout} />;
 }

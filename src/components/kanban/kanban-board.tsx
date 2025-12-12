@@ -5,13 +5,14 @@ import { PlusCircle } from 'lucide-react';
 import TaskCard from './task-card';
 import TaskModal from './task-modal';
 import type { Task, User, TaskStatus } from '@/lib/types';
+import type { User as FirebaseUser } from 'firebase/auth';
 
 type KanbanBoardProps = {
   tasks: Task[];
   users: User[];
   projectId: string;
-  updateTask: (task: Task) => void;
-  addTask: (task: Task) => void;
+  updateTask: (task: Partial<Task>) => void;
+  addTask: (task: Partial<Task>) => void;
 };
 
 const columnStyles: Record<TaskStatus, string> = {
@@ -65,9 +66,9 @@ export default function KanbanBoard({ tasks, users, projectId, updateTask, addTa
     setIsModalOpen(true);
   }
 
-  const handleSaveTask = (taskToSave: Task) => {
+  const handleSaveTask = (taskToSave: Partial<Task>) => {
     if (editingTask) {
-      updateTask(taskToSave);
+      updateTask({ ...editingTask, ...taskToSave});
     } else {
       addTask(taskToSave);
     }

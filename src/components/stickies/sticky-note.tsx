@@ -6,7 +6,7 @@ import { GripVertical } from 'lucide-react';
 
 type StickyNoteProps = {
   note: StickyNoteType;
-  onUpdate: (note: StickyNoteType) => void;
+  onUpdate: (note: Partial<StickyNoteType>) => void;
   bounds?: DOMRect;
 };
 
@@ -24,6 +24,10 @@ export default function StickyNote({ note, onUpdate, bounds }: StickyNoteProps) 
   const noteRef = useRef<HTMLDivElement>(null);
   const dragOffset = useRef({ x: 0, y: 0 });
 
+  useEffect(() => {
+    setContent(note.content);
+  }, [note.content])
+
   const handleMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
     if (!noteRef.current) return;
     setIsDragging(true);
@@ -37,16 +41,19 @@ export default function StickyNote({ note, onUpdate, bounds }: StickyNoteProps) 
 
   useEffect(() => {
     const handleMouseMove = (e: MouseEvent) => {
-      if (!isDragging || !bounds) return;
+      if (!isDragging || !bounds || !noteRef.current) return;
       
+      const noteWidth = noteRef.current.offsetWidth;
+      const noteHeight = noteRef.current.offsetHeight;
+
       let newX = e.clientX - bounds.left - dragOffset.current.x;
       let newY = e.clientY - bounds.top - dragOffset.current.y;
 
       // Constrain to bounds
-      newX = Math.max(0, Math.min(newX, bounds.width - note.width));
-      newY = Math.max(0, Math.min(newY, bounds.height - note.height));
+      newX = Math.max(0, Math.min(newX, bounds.width - noteWidth));
+      newY = Math.max(0, Math.min(newY, bounds.height - noteHeight));
 
-      onUpdate({ ...note, x: newX, y: newY });
+      onUpdate({ id: note.id, x: newX, y: newY });
     };
 
     const handleMouseUp = () => {
@@ -62,14 +69,16 @@ export default function StickyNote({ note, onUpdate, bounds }: StickyNoteProps) 
       window.removeEventListener('mousemove', handleMouseMove);
       window.removeEventListener('mouseup', handleMouseUp);
     };
-  }, [isDragging, bounds, note, onUpdate]);
+  }, [isDragging, bounds, note.id, onUpdate]);
 
   const handleContentChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     setContent(e.target.value);
   };
   
   const handleBlur = () => {
-      onUpdate({...note, content: content});
+      if (content !== note.content) {
+        onUpdate({ id: note.id, content: content});
+      }
   }
 
   return (

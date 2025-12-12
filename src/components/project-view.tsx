@@ -9,15 +9,24 @@ type ProjectViewProps = {
   tasks: Task[];
   stickyNotes: StickyNote[];
   users: User[];
-  updateTask: (task: Task) => void;
-  addTask: (task: Task) => void;
-  updateStickyNote: (note: StickyNote) => void;
-  addStickyNote: (note: StickyNote) => void;
+  updateTask: (task: Partial<Task>) => void;
+  addTask: (task: Partial<Task>) => void;
+  updateStickyNote: (note: Partial<StickyNote>) => void;
+  addStickyNote: (note: Partial<StickyNote>) => void;
   updateAllStickyNotes: (notes: StickyNote[]) => void;
 };
 
 export default function ProjectView({ project, tasks, stickyNotes, users, updateTask, addTask, updateStickyNote, addStickyNote, updateAllStickyNotes }: ProjectViewProps) {
   const marqueeText = stickyNotes.map(note => note.content.split(' ').slice(0,5).join(' ')).join(' • ');
+
+  if (!project) {
+    return (
+      <div className="flex flex-col h-full bg-card/30 rounded-xl m-2 border border-border/50 overflow-hidden items-center justify-center">
+        <h2 className="font-headline text-3xl font-bold text-foreground">Select a project</h2>
+        <p className="text-muted-foreground">Choose a project from the sidebar to get started.</p>
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col h-full bg-card/30 rounded-xl m-2 border border-border/50 overflow-hidden">

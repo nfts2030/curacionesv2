@@ -6,25 +6,74 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Eye, EyeOff } from 'lucide-react';
 import Image from 'next/image';
+import { useAuth } from '@/firebase';
+import { initiateEmailSignIn, initiateEmailSignUp } from '@/firebase/non-blocking-login';
+import { useToast } from '@/hooks/use-toast';
+import { AuthError, signInWithEmailAndPassword } from 'firebase/auth';
 
-type LoginPageProps = {
-  onLogin: () => void;
-};
-
-export default function LoginPage({ onLogin }: LoginPageProps) {
+export default function LoginPage() {
   const [email, setEmail] = useState('demo@visionary.canvas');
   const [password, setPassword] = useState('password');
   const [showPassword, setShowPassword] = useState(false);
   const [isLoggingIn, setIsLoggingIn] = useState(false);
+  const auth = useAuth();
+  const { toast } = useToast();
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleAuthError = (error: AuthError) => {
+    let title = 'Authentication Error';
+    let description = 'An unknown error occurred.';
+
+    switch (error.code) {
+      case 'auth/user-not-found':
+      case 'auth/wrong-password':
+        title = 'Invalid Credentials';
+        description = 'The email or password you entered is incorrect.';
+        break;
+      case 'auth/invalid-email':
+        title = 'Invalid Email';
+        description = 'Please enter a valid email address.';
+        break;
+      case 'auth/email-already-in-use':
+        title = 'Email Already in Use';
+        description = 'An account with this email already exists. Please sign in.';
+        break;
+      case 'auth/weak-password':
+        title = 'Weak Password';
+        description = 'Password should be at least 6 characters.';
+        break;
+      default:
+        description = error.message;
+        break;
+    }
+
+    toast({
+      variant: 'destructive',
+      title: title,
+      description: description,
+    });
+  }
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoggingIn(true);
-    // Simulate API call
-    setTimeout(() => {
-      onLogin();
+    try {
+      await signInWithEmailAndPassword(auth, email, password);
+      // Let onAuthStateChanged handle the redirect
+    } catch (error) {
+      const authError = error as AuthError;
+      if (authError.code === 'auth/user-not-found') {
+        // If user not found, try to sign them up
+        try {
+          await initiateEmailSignUp(auth, email, password);
+        } catch (signupError) {
+          handleAuthError(signupError as AuthError);
+        }
+      } else {
+        handleAuthError(authError);
+      }
+    } finally {
       setIsLoggingIn(false);
-    }, 1000);
+    }
   };
 
   return (
