@@ -35,7 +35,7 @@ export default function VisionaryCanvas({ onLogout, user }: VisionaryCanvasProps
     return [
       {
         id: user.uid,
-        name: user.displayName || user.email || 'Demo User',
+        name: user.displayName || user.email?.split('@')[0] || 'User',
         email: user.email || '',
         avatarUrl: user.photoURL || undefined,
       },
