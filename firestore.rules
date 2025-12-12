@@ -39,9 +39,8 @@ service cloud.firestore {
      * IMPORTANT: The admin UID should be managed securely.
      */
     function isAdmin() {
-        // The UID for 'nfts2030@gmail.com' must be manually retrieved and placed here.
-        // For this example, a placeholder is used. Replace with the actual UID.
-        return request.auth.uid == 'MsR6jT2aB4Z8xW9D1E1fG2H3J4k5'; // Placeholder for nfts2030@gmail.com's UID
+        // The UID for 'nfts2030@gmail.com'
+        return request.auth.uid == '5EMzZsQxT5SFt9Eh2chPHH3fHsv1';
     }
 
     /**
@@ -81,7 +80,7 @@ service cloud.firestore {
      */
     match /groups/{groupId} {
       allow get: if isGroupMember(groupId) || isAdmin();
-      allow list: if isSignedIn(); 
+      allow list: if isSignedIn() && request.query.where.members.hasAny([request.auth.uid]); 
       allow create, update, delete: if isAdmin();
     }
 

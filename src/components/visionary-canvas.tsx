@@ -17,7 +17,8 @@ type VisionaryCanvasProps = {
   user: FirebaseUser;
 };
 
-const ADMIN_UID = 'MsR6jT2aB4Z8xW9D1E1fG2H3J4k5';
+// Correct Admin UID for nfts2030@gmail.com
+const ADMIN_UID = '5EMzZsQxT5SFt9Eh2chPHH3fHsv1';
 
 export default function VisionaryCanvas({ onLogout, user }: VisionaryCanvasProps) {
   const firestore = useFirestore();
@@ -42,12 +43,8 @@ export default function VisionaryCanvas({ onLogout, user }: VisionaryCanvasProps
 
   const groupsQuery = useMemoFirebase(() => {
     if (!firestore || !user?.uid) return null;
-    // Admins see all groups, regular users only see groups they are members of.
-    if (isAdmin) {
-      return collection(firestore, 'groups');
-    }
     return query(collection(firestore, 'groups'), where('members', 'array-contains', user.uid));
-  }, [firestore, user, isAdmin]);
+  }, [firestore, user]);
 
   const { data: userGroups, isLoading: groupsLoading } = useCollection<Group>(groupsQuery);
 
