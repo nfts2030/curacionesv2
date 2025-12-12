@@ -17,9 +17,19 @@ type ProjectViewProps = {
 };
 
 export default function ProjectView({ project, tasks, stickyNotes, users, updateTask, addTask, updateStickyNote, addStickyNote, updateAllStickyNotes }: ProjectViewProps) {
+  const marqueeText = stickyNotes.map(note => note.content.split(' ').slice(0,5).join(' ')).join(' • ');
+
   return (
     <div className="flex flex-col h-full bg-slate-900/50 rounded-xl m-2 border border-slate-800/50 overflow-hidden">
       <header className="p-6 border-b border-slate-800/50">
+        {stickyNotes.length > 0 && (
+          <div className="relative flex overflow-hidden mb-4">
+            <div className="animate-marquee whitespace-nowrap text-slate-400">
+              <span className="mx-4">{marqueeText}</span>
+              <span className="mx-4">{marqueeText}</span>
+            </div>
+          </div>
+        )}
         <h2 className="font-headline text-3xl font-bold text-slate-100">{project.name}</h2>
       </header>
       <main className="flex-1 p-6 overflow-auto">
