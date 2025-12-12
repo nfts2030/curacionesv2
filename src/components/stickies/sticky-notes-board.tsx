@@ -94,7 +94,7 @@ export default function StickyNotesBoard({ notes, projectId, updateStickyNote, a
       <div className="flex justify-end mb-4 gap-2">
         <Button onClick={handleArrangeWithAI} variant="outline" className="border-accent/50 text-accent hover:bg-accent/10 hover:text-accent" disabled={isAiLoading}>
           <Sparkles className={`mr-2 h-4 w-4 ${isAiLoading ? 'animate-spin' : ''}`} />
-          {isAiLoading ? 'Arranging...' : 'Arrange with AI'}
+          {isAiLoading ? 'Acomodando...' : 'Acomodar con IA'}
         </Button>
         <Button onClick={handleAddNote} className="bg-primary hover:bg-primary/90 text-primary-foreground">
           <Plus className="mr-2 h-4 w-4" />
