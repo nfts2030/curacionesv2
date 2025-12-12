@@ -35,7 +35,7 @@ export default function ProjectSidebar({ projects, activeProject, setActiveProje
               <SidebarMenuButton 
                 onClick={() => setActiveProject(project)}
                 isActive={activeProject.id === project.id}
-                className={`font-body ${activeProject.id === project.id ? 'bg-sidebar-accent/10 text-sidebar-accent border border-sidebar-accent/20 hover:bg-sidebar-accent/20' : 'text-sidebar-foreground hover:bg-sidebar-accent/10 hover:text-sidebar-accent'}`}
+                className={`font-body ${activeProject.id === project.id ? 'bg-sidebar-accent/10 text-sidebar-accent border border-sidebar-accent/20 hover:bg-sidebar-accent/20' : 'text-sidebar-foreground hover:bg-black/5'}`}
               >
                 <Folder className="h-4 w-4" />
                 <span>{project.name}</span>
