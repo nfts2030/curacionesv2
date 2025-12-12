@@ -47,7 +47,7 @@ export default function VisionaryCanvas({ onLogout, user }: VisionaryCanvasProps
     // IMPORTANT: This query is what the security rule `allow list: if request.query.where.members.hasAny([request.auth.uid])` is based on.
     // It ensures that users can only fetch the groups they are members of.
     return query(collection(firestore, 'groups'), where('members', 'array-contains', user.uid));
-  },[firestore, user?.uid]); // DEPEND ON user.uid
+  },[firestore, user]); // DEPEND ON the user object itself.
   
   const { data: groups, isLoading: groupsLoading } = useCollection<Group>(groupsQuery);
 
@@ -160,25 +160,31 @@ export default function VisionaryCanvas({ onLogout, user }: VisionaryCanvasProps
 
   // --- Rendering Logic ---
 
-  const renderLoadingState = (message: string) => (
-    <div className="flex h-full w-full items-center justify-center bg-background/50">
-      <div className="flex flex-col items-center gap-4">
-        <p className="text-muted-foreground">{message}</p>
-        <Skeleton className="h-4 w-[250px]" />
-        <Skeleton className="h-4 w-[200px]" />
-      </div>
-    </div>
-  );
-
   const renderContent = () => {
     // 0. Wait for user to be fully loaded.
     if (isUserLoading) {
-       return renderLoadingState('Authenticating...');
+       return (
+        <div className="flex h-full w-full items-center justify-center bg-background/50">
+          <div className="flex flex-col items-center gap-4">
+            <p className="text-muted-foreground">Authenticating...</p>
+            <Skeleton className="h-4 w-[250px]" />
+            <Skeleton className="h-4 w-[200px]" />
+          </div>
+        </div>
+       );
     }
 
     // 1. Wait for groups to finish loading
     if (groupsLoading) {
-      return renderLoadingState('Loading groups...');
+      return (
+        <div className="flex h-full w-full items-center justify-center bg-background/50">
+          <div className="flex flex-col items-center gap-4">
+            <p className="text-muted-foreground">Loading groups...</p>
+            <Skeleton className="h-4 w-[250px]" />
+            <Skeleton className="h-4 w-[200px]" />
+          </div>
+        </div>
+      );
     }
 
     // 2. Handle case where user is not in any groups
@@ -196,7 +202,15 @@ export default function VisionaryCanvas({ onLogout, user }: VisionaryCanvasProps
     
     // 3. Wait for projects to load for the active group
     if (projectsLoading || !activeGroup) {
-       return renderLoadingState('Loading projects...');
+       return (
+        <div className="flex h-full w-full items-center justify-center bg-background/50">
+          <div className="flex flex-col items-center gap-4">
+            <p className="text-muted-foreground">Loading projects...</p>
+            <Skeleton className="h-4 w-[250px]" />
+            <Skeleton className="h-4 w-[200px]" />
+          </div>
+        </div>
+       );
     }
 
     // 4. Render the main view
@@ -233,3 +247,5 @@ export default function VisionaryCanvas({ onLogout, user }: VisionaryCanvasProps
     </SidebarProvider>
   );
 }
+
+    
