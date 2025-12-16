@@ -8,7 +8,7 @@ import { Eye, EyeOff } from 'lucide-react';
 import Image from 'next/image';
 import { useAuth } from '@/firebase';
 import { useToast } from '@/hooks/use-toast';
-import { AuthError, createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile, UserCredential } from 'firebase/auth';
+import { AuthError, createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile, UserCredential, User } from 'firebase/auth';
 
 export default function LoginPage() {
   const [email, setEmail] = useState('demo@visionary.canvas');
@@ -52,18 +52,19 @@ export default function LoginPage() {
     });
   }
 
-  const checkAndUpdateProfile = async (userCredential: UserCredential) => {
-    const user = userCredential.user;
-    // Update profile if displayName or photoURL is missing.
-    if (user && (!user.displayName || !user.photoURL)) {
+  const ensureProfileIsSet = async (user: User) => {
+    // This function now ensures profile info is always set.
+    const username = user.email?.split('@')[0];
+    const photo = `https://i.pravatar.cc/150?u=${user.uid}`;
+    
+    // Check if an update is needed to avoid unnecessary writes.
+    if (user.displayName !== username || user.photoURL !== photo) {
       try {
-        const username = user.email?.split('@')[0];
         await updateProfile(user, {
-          displayName: user.displayName || username,
-          photoURL: user.photoURL || `https://i.pravatar.cc/150?u=${user.uid}`
+          displayName: username,
+          photoURL: photo
         });
-        // Reload user to get the latest profile data
-        await user.reload();
+        // The onAuthStateChanged listener in the provider will pick up the changes.
       } catch (error) {
         console.error("Error updating profile: ", error);
         toast({
@@ -74,6 +75,26 @@ export default function LoginPage() {
       }
     }
   }
+
+  const handleLogin = async () => {
+    if (!auth) return;
+    try {
+      const userCredential = await signInWithEmailAndPassword(auth, email, password);
+      await ensureProfileIsSet(userCredential.user);
+    } catch (error) {
+       handleAuthError(error as AuthError);
+    }
+  };
+  
+  const handleSignUp = async () => {
+    if (!auth) return;
+    try {
+        const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+        await ensureProfileIsSet(userCredential.user);
+    } catch (error) {
+        handleAuthError(error as AuthError);
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -86,16 +107,17 @@ export default function LoginPage() {
       return;
     }
     setIsLoggingIn(true);
+    
     try {
-      const userCredential = await signInWithEmailAndPassword(auth, email, password);
-      await checkAndUpdateProfile(userCredential);
-      // onAuthStateChanged will handle the redirect on successful login.
+      await signInWithEmailAndPassword(auth, email, password);
+      // The onAuthStateChanged listener will handle the user object update.
+      // The profile update is now handled inside the main application logic after login.
     } catch (error) {
       const authError = error as AuthError;
       if (authError.code === 'auth/user-not-found') {
+        // If user doesn't exist, automatically create an account.
         try {
-          const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-          await checkAndUpdateProfile(userCredential);
+          await createUserWithEmailAndPassword(auth, email, password);
         } catch (signupError) {
           handleAuthError(signupError as AuthError);
         }

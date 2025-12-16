@@ -7,7 +7,7 @@ import { useFirestore, useUser, useCollection, useMemoFirebase } from '@/firebas
 import { collection, doc, writeBatch, query, where, updateDoc, addDoc, deleteDoc } from 'firebase/firestore';
 import type { Project, Task, StickyNote, User, Group } from '@/lib/types';
 import { addDocumentNonBlocking, updateDocumentNonBlocking, deleteDocumentNonBlocking } from '@/firebase/non-blocking-updates';
-import type { User as FirebaseUser } from 'firebase/auth';
+import { User as FirebaseUser, updateProfile } from 'firebase/auth';
 import { useToast } from '@/hooks/use-toast';
 import { Skeleton } from './ui/skeleton';
 import GroupModal from './new-group-modal';
@@ -41,6 +41,21 @@ export default function VisionaryCanvas({ onLogout, user }: VisionaryCanvasProps
       },
     ];
   }, [user]);
+
+  // Ensure user profile is set on initial load
+  useEffect(() => {
+    if (user) {
+      const username = user.email?.split('@')[0];
+      const photo = `https://i.pravatar.cc/150?u=${user.uid}`;
+      if (user.displayName !== username || user.photoURL !== photo) {
+        updateProfile(user, {
+          displayName: username,
+          photoURL: photo,
+        }).catch(err => console.error("Failed to update profile on load:", err));
+      }
+    }
+  }, [user]);
+
 
   const groupsQuery = useMemoFirebase(() => {
     if (!firestore || !user?.uid) return null;
